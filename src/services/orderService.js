@@ -1,5 +1,6 @@
 const db = require('../db');
 const { generateLetterData } = require('./letterService');
+const { saveLetterImage } = require('./imageService');
 
 async function createOrder({ userId, serviceType, recipientName, recipientAddress, letterText, letterStyle, priceCents }) {
   const result = await db.query(
@@ -10,7 +11,15 @@ async function createOrder({ userId, serviceType, recipientName, recipientAddres
 
   const order = result.rows[0];
 
-  // Save render data to letter history
+  // Generate letter image PNG
+  const imageResult = saveLetterImage(order.id, {
+    text: letterText,
+    style: letterStyle,
+    recipientName,
+    senderName: '',
+  });
+
+  // Save render data and image path to letter history
   const renderData = generateLetterData({
     text: letterText,
     style: letterStyle,
@@ -21,9 +30,10 @@ async function createOrder({ userId, serviceType, recipientName, recipientAddres
   await db.query(
     `INSERT INTO letter_history (user_id, order_id, letter_text, letter_style, recipient_name, render_data)
      VALUES ($1, $2, $3, $4, $5, $6)`,
-    [userId, order.id, letterText, letterStyle, recipientName, JSON.stringify(renderData)]
+    [userId, order.id, letterText, letterStyle, recipientName, JSON.stringify({ ...renderData, image: imageResult })]
   );
 
+  order.letterImageUrl = imageResult.url;
   return order;
 }
 

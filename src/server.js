@@ -18,6 +18,35 @@ app.use('/api/webhooks', webhookRoutes);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use('/output', express.static(path.join(__dirname, '..', 'output')));
+
+// Health check
+app.get('/health', async (req, res) => {
+  const health = { status: 'ok', timestamp: new Date().toISOString(), services: {} };
+
+  // Database
+  try {
+    const start = Date.now();
+    await require('./db').query('SELECT 1');
+    health.services.database = { status: 'connected', latencyMs: Date.now() - start };
+  } catch (err) {
+    health.status = 'degraded';
+    health.services.database = { status: 'disconnected', error: err.message };
+  }
+
+  // Stripe
+  const stripeService = require('./services/stripeService');
+  health.services.stripe = {
+    status: stripeService.isConfigured() ? 'configured' : 'not_configured',
+  };
+
+  // Printful
+  const printfulService = require('./services/printfulService');
+  health.services.printful = printfulService.getStatus();
+
+  const statusCode = health.status === 'ok' ? 200 : 503;
+  res.status(statusCode).json(health);
+});
 
 // API routes
 app.use('/api/auth', authRoutes);

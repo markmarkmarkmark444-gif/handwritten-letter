@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/*.test.js",
-    "db:init": "node src/db/init.js"
+    "db:init": "node src/db/init.js",
+    "db:seed": "node src/db/seed.js"
   },
   "keywords": [
     "handwritten",
@@ -17,6 +18,7 @@
   "license": "MIT",
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "canvas": "^3.2.1",
     "dotenv": "^17.3.1",
     "express": "^4.21.0",
     "jsonwebtoken": "^9.0.2",

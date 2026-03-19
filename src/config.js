@@ -13,7 +13,10 @@ const config = {
   },
   printful: {
     apiKey: process.env.PRINTFUL_API_KEY || '',
-    baseUrl: 'https://api.printful.com',
+    baseUrl: process.env.NODE_ENV === 'production'
+      ? 'https://api.printful.com'
+      : 'https://api.printful.com',
+    sandbox: process.env.NODE_ENV !== 'production',
   },
   subscriptionTiers: {
     premium: {

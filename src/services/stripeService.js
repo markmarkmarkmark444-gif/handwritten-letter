@@ -1,5 +1,9 @@
 const config = require('../config');
 
+function isConfigured() {
+  return config.stripe.secretKey && !config.stripe.secretKey.includes('your_key_here');
+}
+
 let stripe;
 function getStripe() {
   if (!stripe) {
@@ -10,13 +14,13 @@ function getStripe() {
 }
 
 async function createCustomer(email, name) {
-  if (!config.stripe.secretKey || config.stripe.secretKey.includes('your_key_here')) {
-    return { id: null };
-  }
+  if (!isConfigured()) return { id: null };
   return getStripe().customers.create({ email, name });
 }
 
 async function createSubscription(customerId, tierId) {
+  if (!isConfigured()) return { id: null, latest_invoice: null };
+
   const tiers = { ...config.subscriptionTiers.premium, ...config.subscriptionTiers.inmate };
   const tier = tiers[tierId.split('_')[1]] || Object.values(tiers).find(t => t.id === tierId);
   if (!tier || !tier.price) {
@@ -37,6 +41,7 @@ async function createSubscription(customerId, tierId) {
 }
 
 async function createPaymentIntent(amount, customerId, metadata) {
+  if (!isConfigured()) return { id: null, client_secret: null };
   return getStripe().paymentIntents.create({
     amount,
     currency: 'usd',
@@ -46,6 +51,7 @@ async function createPaymentIntent(amount, customerId, metadata) {
 }
 
 async function cancelSubscription(subscriptionId) {
+  if (!isConfigured()) return { id: subscriptionId, status: 'canceled' };
   return getStripe().subscriptions.cancel(subscriptionId);
 }
 
@@ -58,6 +64,7 @@ function constructWebhookEvent(payload, signature) {
 }
 
 module.exports = {
+  isConfigured,
   createCustomer,
   createSubscription,
   createPaymentIntent,

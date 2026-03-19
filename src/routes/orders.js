@@ -52,7 +52,7 @@ router.post('/', authenticate, async (req, res) => {
     });
 
     // Submit to Printful asynchronously
-    submitOrder({ ...order, letterImageUrl: '' }).then(async (printfulResult) => {
+    submitOrder(order).then(async (printfulResult) => {
       if (printfulResult?.result?.id) {
         await orderService.updateOrderStatus(order.id, 'processing', {
           printfulOrderId: String(printfulResult.result.id),
