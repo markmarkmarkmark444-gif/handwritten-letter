@@ -15,7 +15,7 @@ describe('subscriptionService', () => {
       const tier = getTierConfig('inmate_basic');
       assert.ok(tier);
       assert.strictEqual(tier.name, 'Basic');
-      assert.strictEqual(tier.letters, 20);
+      assert.strictEqual(tier.letters, 6);
     });
 
     it('should return null for unknown tier', () => {
@@ -29,8 +29,8 @@ describe('subscriptionService', () => {
       assert.strictEqual(getPriceForPayg('premium'), 500);
     });
 
-    it('should return $2.50 for inmate pay-as-you-go', () => {
-      assert.strictEqual(getPriceForPayg('inmate'), 250);
+    it('should return $5.00 for inmate pay-as-you-go', () => {
+      assert.strictEqual(getPriceForPayg('inmate'), 500);
     });
 
     it('should return fallback price for unknown service type', () => {

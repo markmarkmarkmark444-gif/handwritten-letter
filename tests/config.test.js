@@ -22,15 +22,15 @@ describe('config', () => {
   it('should have inmate subscription tiers', () => {
     const { inmate } = config.subscriptionTiers;
     assert.ok(inmate.basic);
-    assert.ok(inmate.premium);
+    assert.ok(inmate.standard);
     assert.ok(inmate.payg);
   });
 
   it('should have correct inmate pricing', () => {
     const { inmate } = config.subscriptionTiers;
-    assert.strictEqual(inmate.basic.price, 3900);       // $39
-    assert.strictEqual(inmate.premium.price, 7900);     // $79
-    assert.strictEqual(inmate.payg.pricePerLetter, 250); // $2.50
+    assert.strictEqual(inmate.basic.price, 2000);        // $20
+    assert.strictEqual(inmate.standard.price, 4000);     // $40
+    assert.strictEqual(inmate.payg.pricePerLetter, 500); // $5
   });
 
   it('should have correct letter counts', () => {
@@ -38,7 +38,7 @@ describe('config', () => {
     assert.strictEqual(premium.starter.letters, 50);
     assert.strictEqual(premium.growth.letters, 200);
     assert.strictEqual(premium.pro.letters, 500);
-    assert.strictEqual(inmate.basic.letters, 20);
-    assert.strictEqual(inmate.premium.letters, 50);
+    assert.strictEqual(inmate.basic.letters, 6);
+    assert.strictEqual(inmate.standard.letters, 15);
   });
 });

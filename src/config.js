@@ -23,9 +23,9 @@ const config = {
       payg: { id: 'premium_payg', name: 'Pay-as-you-go', pricePerLetter: 500 },
     },
     inmate: {
-      basic: { id: 'inmate_basic', name: 'Basic', price: 3900, letters: 20, interval: 'month' },
-      premium: { id: 'inmate_premium', name: 'Premium', price: 7900, letters: 50, interval: 'month' },
-      payg: { id: 'inmate_payg', name: 'Pay-as-you-go', pricePerLetter: 250 },
+      basic: { id: 'inmate_basic', name: 'Basic', price: 2000, letters: 6, interval: 'month' },
+      standard: { id: 'inmate_standard', name: 'Standard', price: 4000, letters: 15, interval: 'month' },
+      payg: { id: 'inmate_payg', name: 'Pay-as-you-go', pricePerLetter: 500 },
     },
   },
 };
