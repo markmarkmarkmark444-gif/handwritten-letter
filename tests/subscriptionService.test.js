@@ -25,15 +25,15 @@ describe('subscriptionService', () => {
   });
 
   describe('getPriceForPayg', () => {
-    it('should return $10.00 for premium pay-as-you-go', () => {
-      assert.strictEqual(getPriceForPayg('premium'), 1000);
+    it('should return $5.00 for premium pay-as-you-go', () => {
+      assert.strictEqual(getPriceForPayg('premium'), 500);
     });
 
     it('should return $2.50 for inmate pay-as-you-go', () => {
       assert.strictEqual(getPriceForPayg('inmate'), 250);
     });
 
-    it('should return default for unknown service type', () => {
+    it('should return fallback price for unknown service type', () => {
       assert.strictEqual(getPriceForPayg('unknown'), 1000);
     });
   });

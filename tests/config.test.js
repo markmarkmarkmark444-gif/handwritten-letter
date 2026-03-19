@@ -16,7 +16,7 @@ describe('config', () => {
     assert.strictEqual(premium.starter.price, 9900);   // $99
     assert.strictEqual(premium.growth.price, 24900);    // $249
     assert.strictEqual(premium.pro.price, 49900);       // $499
-    assert.strictEqual(premium.payg.pricePerLetter, 1000); // $10
+    assert.strictEqual(premium.payg.pricePerLetter, 500);  // $5
   });
 
   it('should have inmate subscription tiers', () => {

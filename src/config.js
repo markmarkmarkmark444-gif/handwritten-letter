@@ -20,7 +20,7 @@ const config = {
       starter: { id: 'premium_starter', name: 'Starter', price: 9900, letters: 50, interval: 'month' },
       growth: { id: 'premium_growth', name: 'Growth', price: 24900, letters: 200, interval: 'month' },
       pro: { id: 'premium_pro', name: 'Pro', price: 49900, letters: 500, interval: 'month' },
-      payg: { id: 'premium_payg', name: 'Pay-as-you-go', pricePerLetter: 1000 },
+      payg: { id: 'premium_payg', name: 'Pay-as-you-go', pricePerLetter: 500 },
     },
     inmate: {
       basic: { id: 'inmate_basic', name: 'Basic', price: 3900, letters: 20, interval: 'month' },
