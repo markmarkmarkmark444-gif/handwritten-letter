@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - Handwritten Letter</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container container-sm">
+    <h1>Checkout</h1>
+    <div id="checkout-content">
+      <div class="card">
+        <h3>Order Summary</h3>
+        <div id="summary">Loading...</div>
+      </div>
+
+      <div class="card mt-16">
+        <h3>Payment</h3>
+        <p class="text-muted">Payment is handled securely via Stripe.</p>
+        <div id="stripe-element" class="mt-8"></div>
+        <button id="pay-btn" class="btn btn-full mt-16">Complete Payment</button>
+      </div>
+    </div>
+
+    <div id="success-msg" class="alert alert-success hidden">
+      <h3>Payment Successful!</h3>
+      <p>Your order has been placed. <a href="/orders">View orders</a></p>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('order');
+    const tierId = params.get('tier');
+
+    (async () => {
+      const summaryEl = document.getElementById('summary');
+
+      if (orderId) {
+        const res = await apiFetch('/api/orders/' + orderId);
+        if (res && res.ok) {
+          const order = await res.json();
+          summaryEl.innerHTML = `
+            <p>Order #${order.id}</p>
+            <p>Recipient: ${order.recipient_name}</p>
+            <p>Total: $${(order.price_cents / 100).toFixed(2)}</p>`;
+        }
+      } else if (tierId) {
+        summaryEl.innerHTML = `<p>Subscribing to: ${tierId}</p>`;
+      } else {
+        summaryEl.innerHTML = '<p>No order specified.</p>';
+      }
+    })();
+
+    document.getElementById('pay-btn').addEventListener('click', () => {
+      // In production, this integrates with Stripe Elements
+      document.getElementById('checkout-content').classList.add('hidden');
+      document.getElementById('success-msg').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

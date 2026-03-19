@@ -22,6 +22,12 @@ describe('formatLetterText', () => {
       assert.ok(line.length <= 50);
     }
   });
+
+  it('should handle text with no recipient or sender', () => {
+    const lines = formatLetterText('Simple message', '', '');
+    assert.strictEqual(lines[0], 'Simple message');
+    assert.strictEqual(lines.length, 1);
+  });
 });
 
 describe('generateLetterData', () => {
@@ -48,5 +54,17 @@ describe('generateLetterData', () => {
     });
 
     assert.strictEqual(result.style.fontSize, 22);
+  });
+
+  it('should apply formal style correctly', () => {
+    const result = generateLetterData({
+      text: 'Test',
+      style: 'formal',
+      recipientName: '',
+      senderName: '',
+    });
+
+    assert.strictEqual(result.style.fontSize, 20);
+    assert.strictEqual(result.style.slant, 12);
   });
 });
