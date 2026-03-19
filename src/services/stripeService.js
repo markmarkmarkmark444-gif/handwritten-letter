@@ -10,6 +10,9 @@ function getStripe() {
 }
 
 async function createCustomer(email, name) {
+  if (!config.stripe.secretKey || config.stripe.secretKey.includes('your_key_here')) {
+    return { id: null };
+  }
   return getStripe().customers.create({ email, name });
 }
 
