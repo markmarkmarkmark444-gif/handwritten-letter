@@ -3,42 +3,231 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Handwritten Letter</title>
+  <title>InkSent — Handwritten Letters, Printed &amp; Mailed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <style>
+    /* Landing-page-specific overrides */
+    .landing { font-family: 'Lato', sans-serif; padding: 0; }
+    .landing h1, .landing h2, .landing h3 { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* Header */
+    .landing-header {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 1100px; margin: 0 auto; padding: 20px 24px;
+    }
+    .landing-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1b2a4a; text-decoration: none; font-weight: 700; }
+    .landing-nav { display: flex; gap: 16px; align-items: center; }
+    .landing-nav a { color: #1b2a4a; text-decoration: none; font-size: 0.95rem; font-weight: 700; }
+    .landing-nav a:hover { color: #3d5a99; }
+
+    /* Hero */
+    .landing-hero {
+      text-align: center; padding: 60px 24px 48px;
+      background: linear-gradient(180deg, #faf7f2 0%, #f5f0eb 100%);
+    }
+    .landing-hero h1 { font-size: 2.8rem; color: #1b2a4a; margin-bottom: 16px; line-height: 1.2; }
+    .landing-hero p { font-size: 1.15rem; color: #636e72; max-width: 600px; margin: 0 auto 32px; line-height: 1.6; }
+
+    /* Sections */
+    .landing-section { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+    .section-header { text-align: center; margin-bottom: 48px; }
+    .section-header h2 { font-size: 2rem; color: #1b2a4a; margin-bottom: 12px; }
+    .section-header p { font-size: 1.05rem; color: #636e72; max-width: 560px; margin: 0 auto; }
+
+    .section-divider {
+      border: 0; height: 1px; max-width: 200px; margin: 0 auto;
+      background: linear-gradient(90deg, transparent, #c8b89a, transparent);
+    }
+
+    /* Benefits grid */
+    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 48px; }
+    .benefit { text-align: center; }
+    .benefit-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .benefit h3 { font-size: 1.1rem; color: #1b2a4a; margin-bottom: 6px; }
+    .benefit p { font-size: 0.95rem; color: #636e72; line-height: 1.5; }
+
+    /* Tier cards */
+    .tier-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 36px; }
+    .tier-card-landing {
+      background: #fff; border-radius: 12px; padding: 32px 24px;
+      text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s;
+    }
+    .tier-card-landing:hover { border-color: #1b2a4a; transform: translateY(-2px); }
+    .tier-card-landing.featured { border-color: #c8b89a; }
+    .tier-card-landing h3 { font-size: 1.2rem; color: #1b2a4a; margin-bottom: 4px; }
+    .tier-card-landing .price { font-size: 2rem; font-weight: 700; color: #1b2a4a; margin: 12px 0 4px; }
+    .tier-card-landing .price span { font-size: 0.9rem; font-weight: 400; color: #636e72; }
+    .tier-card-landing .letters { font-size: 0.95rem; color: #636e72; margin-bottom: 20px; }
+    .tier-card-landing .btn-tier {
+      display: inline-block; padding: 10px 28px; border-radius: 6px; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem; transition: background 0.2s;
+    }
+
+    /* Navy CTA */
+    .btn-navy { background: #1b2a4a; color: #fff; }
+    .btn-navy:hover { background: #2d4373; color: #fff; }
+    .btn-cream { background: #faf7f2; color: #1b2a4a; border: 2px solid #1b2a4a; }
+    .btn-cream:hover { background: #1b2a4a; color: #fff; }
+
+    /* CTA banner */
+    .cta-section {
+      text-align: center; padding: 56px 24px;
+      background: #1b2a4a; color: #faf7f2;
+    }
+    .cta-section h2 { font-size: 1.8rem; color: #faf7f2; margin-bottom: 12px; }
+    .cta-section p { color: #c8b89a; margin-bottom: 28px; font-size: 1.05rem; }
+    .cta-section .btn-navy { background: #c8b89a; color: #1b2a4a; }
+    .cta-section .btn-navy:hover { background: #faf7f2; }
+
+    /* Footer */
+    .landing-footer {
+      text-align: center; padding: 32px 24px;
+      color: #636e72; font-size: 0.85rem; border-top: 1px solid #e0dcd6;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .landing-hero h1 { font-size: 2rem; }
+      .benefits { grid-template-columns: 1fr; gap: 24px; }
+      .tier-cards { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body>
-  <nav id="nav" class="nav-bar"></nav>
-  <div class="container">
-    <div class="hero">
-      <h1>Handwritten Letter Service</h1>
-      <p class="subtitle">Beautiful, authentic handwritten letters — printed and mailed for you.</p>
+<body class="landing">
+
+  <!-- Header -->
+  <header>
+    <div class="landing-header">
+      <a href="/" class="landing-logo">InkSent</a>
+      <nav class="landing-nav" id="nav">
+        <a href="/login">Login</a>
+        <a href="/signup" class="btn btn-navy" style="padding:8px 20px;border-radius:6px;">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="landing-hero">
+    <h1>Real Handwritten Letters,<br>Printed &amp; Mailed For You</h1>
+    <p>InkSent turns your digital messages into beautiful, authentic handwritten letters — printed on premium paper and delivered by mail. No stamps, no trips to the post office.</p>
+    <a href="/signup?service=premium" class="btn btn-navy" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Start Sending Letters</a>
+  </section>
+
+  <hr class="section-divider" style="margin-top:0;">
+
+  <!-- Premium Business Section -->
+  <section class="landing-section">
+    <div class="section-header">
+      <h2>Premium Business Letters</h2>
+      <p>Stand out from the inbox. Handwritten letters close deals, build loyalty, and leave a lasting impression.</p>
     </div>
 
-    <div class="service-cards">
-      <div class="card">
-        <h2>Premium Business Letters</h2>
-        <p>Elegant handwritten correspondence for client outreach, thank-you notes, and business communications.</p>
-        <ul>
-          <li>Premium paper and ink</li>
-          <li>Multiple handwriting styles</li>
-          <li>Starting at $99/mo for 50 letters</li>
-        </ul>
-        <a href="/signup?service=premium" class="btn">Get Started</a>
+    <div class="benefits">
+      <div class="benefit">
+        <div class="benefit-icon">&#9998;</div>
+        <h3>Multiple Handwriting Styles</h3>
+        <p>Choose from casual, formal, or playful styles — each with natural variation so every letter looks authentically hand-penned.</p>
       </div>
-
-      <div class="card">
-        <h2>Inmate Correspondence</h2>
-        <p>Stay connected with loved ones through handwritten letters at affordable rates.</p>
-        <ul>
-          <li>Simple, heartfelt letters</li>
-          <li>Affordable pricing</li>
-          <li>Starting at $20/mo for 6 letters</li>
-        </ul>
-        <a href="/signup?service=inmate" class="btn btn-secondary">Get Started</a>
+      <div class="benefit">
+        <div class="benefit-icon">&#9993;</div>
+        <h3>Printed &amp; Mailed Automatically</h3>
+        <p>We print on heavyweight paper and mail via USPS. You compose online, we handle everything else.</p>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">&#128200;</div>
+        <h3>Scale Your Outreach</h3>
+        <p>Send 50 to 500 letters a month. Perfect for real estate agents, financial advisors, and client-facing teams.</p>
       </div>
     </div>
-  </div>
+
+    <div class="tier-cards">
+      <div class="tier-card-landing">
+        <h3>Starter</h3>
+        <div class="price">$99<span>/mo</span></div>
+        <div class="letters">50 letters included</div>
+        <a href="/signup?service=premium" class="btn-tier btn-cream">Choose Starter</a>
+      </div>
+      <div class="tier-card-landing featured">
+        <h3>Growth</h3>
+        <div class="price">$249<span>/mo</span></div>
+        <div class="letters">200 letters included</div>
+        <a href="/signup?service=premium" class="btn-tier btn-navy">Choose Growth</a>
+      </div>
+      <div class="tier-card-landing">
+        <h3>Pro</h3>
+        <div class="price">$499<span>/mo</span></div>
+        <div class="letters">500 letters included</div>
+        <a href="/signup?service=premium" class="btn-tier btn-cream">Choose Pro</a>
+      </div>
+    </div>
+    <p class="text-center" style="color:#636e72;font-size:0.9rem;">No subscription? Send individual letters for $5 each.</p>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- Inmate Correspondence Section -->
+  <section class="landing-section">
+    <div class="section-header">
+      <h2>Inmate Correspondence</h2>
+      <p>Stay connected with the people who matter most. Affordable handwritten letters sent directly to correctional facilities.</p>
+    </div>
+
+    <div class="benefits">
+      <div class="benefit">
+        <div class="benefit-icon">&#128140;</div>
+        <h3>Stay Connected</h3>
+        <p>A handwritten letter means more than a text. Keep relationships strong with regular, heartfelt correspondence.</p>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">&#9989;</div>
+        <h3>Facility Compliant</h3>
+        <p>Letters are formatted and mailed according to standard facility mail guidelines so they reach their destination.</p>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">&#128176;</div>
+        <h3>Affordable Plans</h3>
+        <p>Starting at just $20/month for 6 letters. Send consistent correspondence without breaking the bank.</p>
+      </div>
+    </div>
+
+    <div class="tier-cards" style="max-width:560px;margin-left:auto;margin-right:auto;">
+      <div class="tier-card-landing">
+        <h3>Basic</h3>
+        <div class="price">$20<span>/mo</span></div>
+        <div class="letters">6 letters included</div>
+        <a href="/signup?service=inmate" class="btn-tier btn-cream">Choose Basic</a>
+      </div>
+      <div class="tier-card-landing featured">
+        <h3>Standard</h3>
+        <div class="price">$40<span>/mo</span></div>
+        <div class="letters">15 letters included</div>
+        <a href="/signup?service=inmate" class="btn-tier btn-navy">Choose Standard</a>
+      </div>
+    </div>
+    <p class="text-center" style="color:#636e72;font-size:0.9rem;">No subscription? Send individual letters for $5 each.</p>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Ready to Send Your First Letter?</h2>
+    <p>Sign up in 60 seconds. No credit card required to start composing.</p>
+    <a href="/signup" class="btn-tier btn-navy" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Create Your Account</a>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <p>&copy; 2026 InkSent. Handwritten letters, delivered.</p>
+  </footer>
+
   <script src="/js/auth.js"></script>
-  <script>renderNav();</script>
+  <script>
+    // If logged in, update nav to show dashboard links
+    if (isLoggedIn()) {
+      renderNav();
+    }
+  </script>
 </body>
 </html>

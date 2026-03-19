@@ -1,9 +1,11 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const crypto = require('crypto');
 const router = express.Router();
 const db = require('../db');
+const config = require('../config');
 const { authenticate, generateToken } = require('../middleware/auth');
-const { sendWelcomeEmail } = require('../services/emailService');
+const { sendWelcomeEmail, sendEmail } = require('../services/emailService');
 const { createCustomer } = require('../services/stripeService');
 
 router.post('/signup', async (req, res) => {
@@ -113,6 +115,85 @@ router.put('/profile', authenticate, async (req, res) => {
     res.json(result.rows[0]);
   } catch (err) {
     console.error('Update profile error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Forgot password — sends reset link via email
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ error: 'Email is required' });
+    }
+
+    const result = await db.query('SELECT id, full_name FROM users WHERE email = $1', [email]);
+    // Always return success to avoid email enumeration
+    if (!result.rows[0]) {
+      return res.json({ message: 'If that email exists, a reset link has been sent.' });
+    }
+
+    const user = result.rows[0];
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    // Invalidate any existing tokens for this user
+    await db.query('UPDATE password_reset_tokens SET used = true WHERE user_id = $1 AND used = false', [user.id]);
+
+    await db.query(
+      'INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3)',
+      [user.id, token, expiresAt]
+    );
+
+    const resetUrl = `${config.appUrl}/reset-password?token=${token}`;
+    await sendEmail(
+      email,
+      'Reset your InkSent password',
+      `<h2>Password Reset</h2>
+      <p>Hi ${user.full_name},</p>
+      <p>You requested a password reset. Click the link below to set a new password:</p>
+      <p><a href="${resetUrl}" style="display:inline-block;padding:12px 24px;background:#1b2a4a;color:#fff;text-decoration:none;border-radius:4px;">Reset Password</a></p>
+      <p>This link expires in 1 hour.</p>
+      <p>If you didn't request this, you can safely ignore this email.</p>`
+    );
+
+    res.json({ message: 'If that email exists, a reset link has been sent.' });
+  } catch (err) {
+    console.error('Forgot password error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Reset password — validates token and sets new password
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { token, password } = req.body;
+    if (!token || !password) {
+      return res.status(400).json({ error: 'Token and new password are required' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    }
+
+    const result = await db.query(
+      'SELECT * FROM password_reset_tokens WHERE token = $1 AND used = false AND expires_at > NOW()',
+      [token]
+    );
+
+    if (!result.rows[0]) {
+      return res.status(400).json({ error: 'Invalid or expired reset token' });
+    }
+
+    const resetToken = result.rows[0];
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    await db.query('UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2', [passwordHash, resetToken.user_id]);
+    await db.query('UPDATE password_reset_tokens SET used = true WHERE id = $1', [resetToken.id]);
+
+    res.json({ message: 'Password has been reset. You can now log in.' });
+  } catch (err) {
+    console.error('Reset password error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

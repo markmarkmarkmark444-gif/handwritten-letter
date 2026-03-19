@@ -3,6 +3,7 @@ const config = {
   databaseUrl: process.env.DATABASE_URL || 'postgres://localhost:5432/handwritten_letter',
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-in-production',
   jwtExpiresIn: '7d',
+  appUrl: process.env.APP_URL || 'http://localhost:3000',
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY || '',
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
