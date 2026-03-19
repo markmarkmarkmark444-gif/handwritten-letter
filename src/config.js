@@ -4,6 +4,7 @@ const config = {
   jwtSecret: process.env.JWT_SECRET || 'dev-secret-change-in-production',
   jwtExpiresIn: '7d',
   appUrl: process.env.APP_URL || 'http://localhost:3000',
+  plausibleDomain: process.env.PLAUSIBLE_DOMAIN || '',  // e.g. 'inksent.com'
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY || '',
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',

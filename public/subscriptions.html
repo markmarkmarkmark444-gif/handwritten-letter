@@ -31,9 +31,9 @@
         const s = subData.subscription;
         currentSubEl.innerHTML = `
           <div class="card">
-            <h3>Current Plan: ${subData.tier?.name || s.tier_id}</h3>
-            <p>Status: <span class="badge badge-${s.status}">${s.status}</span></p>
-            <p>Letters remaining: ${s.letters_remaining} | Used: ${s.letters_used}</p>
+            <h3>Current Plan: ${esc(subData.tier?.name || s.tier_id)}</h3>
+            <p>Status: <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span></p>
+            <p>Letters remaining: ${parseInt(s.letters_remaining)} | Used: ${parseInt(s.letters_used)}</p>
             <p>Period ends: ${new Date(s.current_period_end).toLocaleDateString()}</p>
             <button id="cancel-btn" class="btn btn-danger">Cancel Subscription</button>
           </div>`;
@@ -54,10 +54,10 @@
 
       tiersEl.innerHTML = tiers.map(t => `
         <div class="card tier-card">
-          <h3>${t.name}</h3>
-          <p class="tier-price">${t.displayPrice}</p>
-          <p>${t.letters ? t.letters + ' letters/month' : 'Pay per letter'}</p>
-          ${t.price ? `<button class="btn btn-full subscribe-btn" data-tier="${t.id}">Subscribe</button>` : '<p class="text-muted">No subscription needed</p>'}
+          <h3>${esc(t.name)}</h3>
+          <p class="tier-price">${esc(t.displayPrice)}</p>
+          <p>${t.letters ? parseInt(t.letters) + ' letters/month' : 'Pay per letter'}</p>
+          ${t.price ? `<button class="btn btn-full subscribe-btn" data-tier="${esc(t.id)}">Subscribe</button>` : '<p class="text-muted">No subscription needed</p>'}
         </div>`).join('');
 
       document.querySelectorAll('.subscribe-btn').forEach(btn => {

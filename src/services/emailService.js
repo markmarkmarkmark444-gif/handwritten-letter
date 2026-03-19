@@ -1,5 +1,15 @@
 const config = require('../config');
 
+// Escape HTML entities to prevent injection in email templates
+function escHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 async function sendEmail(to, subject, html) {
   if (!config.sendgrid.apiKey) {
     console.log(`[Email skipped - no API key] To: ${to}, Subject: ${subject}`);
@@ -31,11 +41,11 @@ async function sendEmail(to, subject, html) {
 async function sendOrderConfirmation(email, order) {
   return sendEmail(
     email,
-    `Order Confirmed - #${order.id}`,
+    `Order Confirmed - #${parseInt(order.id)}`,
     `<h2>Your letter order has been confirmed!</h2>
-    <p>Order #${order.id}</p>
-    <p>Recipient: ${order.recipient_name}</p>
-    <p>Status: ${order.status}</p>
+    <p>Order #${parseInt(order.id)}</p>
+    <p>Recipient: ${escHtml(order.recipient_name)}</p>
+    <p>Status: ${escHtml(order.status)}</p>
     <p>We'll notify you when your letter ships.</p>`
   );
 }
@@ -43,21 +53,21 @@ async function sendOrderConfirmation(email, order) {
 async function sendShippingUpdate(email, order) {
   return sendEmail(
     email,
-    `Your Letter Has Shipped - #${order.id}`,
+    `Your Letter Has Shipped - #${parseInt(order.id)}`,
     `<h2>Your letter is on its way!</h2>
-    <p>Order #${order.id}</p>
-    <p>Tracking: ${order.tracking_number || 'Will be available soon'}</p>
-    <p>Recipient: ${order.recipient_name}</p>`
+    <p>Order #${parseInt(order.id)}</p>
+    <p>Tracking: ${escHtml(order.tracking_number) || 'Will be available soon'}</p>
+    <p>Recipient: ${escHtml(order.recipient_name)}</p>`
   );
 }
 
 async function sendWelcomeEmail(email, name) {
   return sendEmail(
     email,
-    'Welcome to Handwritten Letter!',
-    `<h2>Welcome, ${name}!</h2>
+    'Welcome to InkSent!',
+    `<h2>Welcome, ${escHtml(name)}!</h2>
     <p>Your account is ready. Start sending beautiful handwritten letters today.</p>`
   );
 }
 
-module.exports = { sendEmail, sendOrderConfirmation, sendShippingUpdate, sendWelcomeEmail };
+module.exports = { sendEmail, sendOrderConfirmation, sendShippingUpdate, sendWelcomeEmail, escHtml };

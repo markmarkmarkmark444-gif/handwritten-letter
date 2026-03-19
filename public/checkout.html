@@ -46,12 +46,12 @@
         if (res && res.ok) {
           const order = await res.json();
           summaryEl.innerHTML = `
-            <p>Order #${order.id}</p>
-            <p>Recipient: ${order.recipient_name}</p>
+            <p>Order #${parseInt(order.id)}</p>
+            <p>Recipient: ${esc(order.recipient_name)}</p>
             <p>Total: $${(order.price_cents / 100).toFixed(2)}</p>`;
         }
       } else if (tierId) {
-        summaryEl.innerHTML = `<p>Subscribing to: ${tierId}</p>`;
+        summaryEl.innerHTML = `<p>Subscribing to: ${esc(tierId)}</p>`;
       } else {
         summaryEl.innerHTML = '<p>No order specified.</p>';
       }

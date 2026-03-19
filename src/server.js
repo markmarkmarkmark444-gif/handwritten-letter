@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const config = require('./config');
 
 const authRoutes = require('./routes/auth');
@@ -12,13 +14,44 @@ const webhookRoutes = require('./routes/webhooks');
 
 const app = express();
 
+// Security headers
+app.use(helmet({
+  contentSecurityPolicy: false, // Allow inline scripts for frontend pages
+}));
+
+// Trust proxy for Railway / reverse proxy deployments
+app.set('trust proxy', 1);
+
 // Webhooks need raw body — mount before JSON parser
 app.use('/api/webhooks', webhookRoutes);
 
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/output', express.static(path.join(__dirname, '..', 'output')));
+
+// Rate limiters
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,                   // 20 attempts per window
+  message: { error: 'Too many attempts. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,       // 1 minute
+  max: 60,                    // 60 requests per minute
+  message: { error: 'Too many requests. Please slow down.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Apply rate limiters
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/signup', authLimiter);
+app.use('/api/auth/forgot-password', authLimiter);
+app.use('/api/', apiLimiter);
 
 // Health check
 app.get('/health', async (req, res) => {
@@ -48,6 +81,13 @@ app.get('/health', async (req, res) => {
   res.status(statusCode).json(health);
 });
 
+// Public config (safe values only — no secrets)
+app.get('/api/config/public', (req, res) => {
+  res.json({
+    plausibleDomain: config.plausibleDomain || '',
+  });
+});
+
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/letters', letterRoutes);
@@ -56,7 +96,7 @@ app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/admin', adminRoutes);
 
 // SPA-style page serving
-const pages = ['login', 'signup', 'dashboard', 'compose', 'orders', 'subscriptions', 'profile', 'checkout', 'admin', 'forgot-password', 'reset-password'];
+const pages = ['login', 'signup', 'dashboard', 'compose', 'orders', 'subscriptions', 'profile', 'checkout', 'admin', 'forgot-password', 'reset-password', 'onboarding'];
 for (const page of pages) {
   app.get(`/${page}`, (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', `${page}.html`));

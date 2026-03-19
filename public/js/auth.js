@@ -1,3 +1,11 @@
+// Load analytics (Plausible — privacy-friendly, no cookies)
+if (!document.querySelector('script[src*="analytics.js"]')) {
+  const _a = document.createElement('script');
+  _a.src = '/js/analytics.js';
+  _a.defer = true;
+  document.head.appendChild(_a);
+}
+
 const AUTH_TOKEN_KEY = 'hl_token';
 const AUTH_USER_KEY = 'hl_user';
 
@@ -68,6 +76,14 @@ async function apiFetch(url, options = {}) {
 function logout() {
   clearAuth();
   window.location.href = '/login';
+}
+
+// HTML escape to prevent XSS when inserting user data
+function esc(str) {
+  if (str == null) return '';
+  const div = document.createElement('div');
+  div.appendChild(document.createTextNode(String(str)));
+  return div.innerHTML;
 }
 
 function renderNav() {

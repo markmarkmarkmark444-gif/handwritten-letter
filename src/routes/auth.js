@@ -16,6 +16,10 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'Email, password, and full name are required' });
     }
 
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+
     if (!['premium', 'inmate'].includes(serviceType)) {
       return res.status(400).json({ error: 'Service type must be "premium" or "inmate"' });
     }
@@ -172,8 +176,8 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ error: 'Token and new password are required' });
     }
 
-    if (password.length < 6) {
-      return res.status(400).json({ error: 'Password must be at least 6 characters' });
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
     }
 
     const result = await db.query(

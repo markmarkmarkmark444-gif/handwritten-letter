@@ -34,7 +34,7 @@
 
     const user = getUser();
     document.getElementById('welcome').innerHTML =
-      `<p>Welcome back, <strong>${user.full_name}</strong>!` +
+      `<p>Welcome back, <strong>${esc(user.full_name)}</strong>!` +
       (user.service_type === 'premium' ? ' (Premium Business)' : ' (Inmate Correspondence)') +
       `</p>`;
 
@@ -47,10 +47,10 @@
       if (subData.subscription) {
         const s = subData.subscription;
         subEl.innerHTML = `
-          <p><strong>${subData.tier?.name || s.tier_id}</strong></p>
-          <p>Letters remaining: ${s.letters_remaining}</p>
-          <p>Letters used: ${s.letters_used}</p>
-          <p>Status: <span class="badge badge-${s.status}">${s.status}</span></p>`;
+          <p><strong>${esc(subData.tier?.name || s.tier_id)}</strong></p>
+          <p>Letters remaining: ${parseInt(s.letters_remaining)}</p>
+          <p>Letters used: ${parseInt(s.letters_used)}</p>
+          <p>Status: <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span></p>`;
       } else {
         subEl.innerHTML = `<p>No active subscription. <a href="/subscriptions">Choose a plan</a></p>`;
       }
@@ -67,9 +67,9 @@
           <thead><tr><th>ID</th><th>Recipient</th><th>Status</th><th>Date</th></tr></thead>
           <tbody>${orders.map(o => `
             <tr>
-              <td>#${o.id}</td>
-              <td>${o.recipient_name}</td>
-              <td><span class="badge badge-${o.status}">${o.status}</span></td>
+              <td>#${parseInt(o.id)}</td>
+              <td>${esc(o.recipient_name)}</td>
+              <td><span class="badge badge-${esc(o.status)}">${esc(o.status)}</span></td>
               <td>${new Date(o.created_at).toLocaleDateString()}</td>
             </tr>`).join('')}
           </tbody></table>`;

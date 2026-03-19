@@ -31,19 +31,19 @@
       document.getElementById('stats').innerHTML = `
         <div class="card stat-card">
           <h3>Total Revenue</h3>
-          <p class="stat-number">${stats.totalRevenue || '$0.00'}</p>
+          <p class="stat-number">${esc(stats.totalRevenue) || '$0.00'}</p>
         </div>
         <div class="card stat-card">
           <h3>Total Orders</h3>
-          <p class="stat-number">${stats.totalOrders || 0}</p>
+          <p class="stat-number">${parseInt(stats.totalOrders) || 0}</p>
         </div>
         <div class="card stat-card">
           <h3>Customers</h3>
-          <p class="stat-number">${stats.uniqueCustomers || 0}</p>
+          <p class="stat-number">${parseInt(stats.uniqueCustomers) || 0}</p>
         </div>
         <div class="card stat-card">
           <h3>Users</h3>
-          <p class="stat-number">${stats.totalUsers || 0}</p>
+          <p class="stat-number">${parseInt(stats.totalUsers) || 0}</p>
         </div>`;
 
       // Load orders
@@ -55,15 +55,15 @@
           <thead><tr><th>ID</th><th>Customer</th><th>Recipient</th><th>Type</th><th>Status</th><th>Price</th><th>Date</th><th>Action</th></tr></thead>
           <tbody>${orders.map(o => `
             <tr>
-              <td>#${o.id}</td>
-              <td>${o.full_name} (${o.email})</td>
-              <td>${o.recipient_name}</td>
-              <td>${o.service_type}</td>
-              <td><span class="badge badge-${o.status}">${o.status}</span></td>
+              <td>#${parseInt(o.id)}</td>
+              <td>${esc(o.full_name)} (${esc(o.email)})</td>
+              <td>${esc(o.recipient_name)}</td>
+              <td>${esc(o.service_type)}</td>
+              <td><span class="badge badge-${esc(o.status)}">${esc(o.status)}</span></td>
               <td>${o.price_cents ? '$' + (o.price_cents / 100).toFixed(2) : 'Included'}</td>
               <td>${new Date(o.created_at).toLocaleDateString()}</td>
               <td>
-                <select class="status-select" data-id="${o.id}">
+                <select class="status-select" data-id="${parseInt(o.id)}">
                   <option value="">Update...</option>
                   <option value="processing">Processing</option>
                   <option value="printed">Printed</option>
@@ -97,12 +97,12 @@
           <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Company</th><th>Service</th><th>Role</th><th>Joined</th></tr></thead>
           <tbody>${users.map(u => `
             <tr>
-              <td>${u.id}</td>
-              <td>${u.full_name}</td>
-              <td>${u.email}</td>
-              <td>${u.company_name || '-'}</td>
-              <td>${u.service_type}</td>
-              <td>${u.role}</td>
+              <td>${parseInt(u.id)}</td>
+              <td>${esc(u.full_name)}</td>
+              <td>${esc(u.email)}</td>
+              <td>${esc(u.company_name) || '-'}</td>
+              <td>${esc(u.service_type)}</td>
+              <td>${esc(u.role)}</td>
               <td>${new Date(u.created_at).toLocaleDateString()}</td>
             </tr>`).join('')}
           </tbody></table>`;

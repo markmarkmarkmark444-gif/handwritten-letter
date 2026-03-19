@@ -10,11 +10,17 @@ router.post('/generate', (req, res) => {
     return res.status(400).json({ error: 'Letter text is required' });
   }
 
+  if (text.length > 5000) {
+    return res.status(400).json({ error: 'Letter text must be under 5000 characters' });
+  }
+
+  const validStyles = ['casual', 'formal', 'playful'];
+
   const letterData = generateLetterData({
-    text,
-    style: style || 'casual',
-    recipientName: recipientName || '',
-    senderName: senderName || '',
+    text: text.slice(0, 5000),
+    style: validStyles.includes(style) ? style : 'casual',
+    recipientName: (recipientName || '').slice(0, 200),
+    senderName: (senderName || '').slice(0, 200),
   });
 
   res.json(letterData);
@@ -27,9 +33,15 @@ router.post('/preview', (req, res) => {
     return res.status(400).json({ error: 'Letter text is required' });
   }
 
+  if (text.length > 5000) {
+    return res.status(400).json({ error: 'Letter text must be under 5000 characters' });
+  }
+
+  const validStyles = ['casual', 'formal', 'playful'];
+
   const { canvas } = renderLetterImage({
-    text,
-    style: style || 'casual',
+    text: text.slice(0, 5000),
+    style: validStyles.includes(style) ? style : 'casual',
     recipientName: recipientName || '',
     senderName: senderName || '',
   });
