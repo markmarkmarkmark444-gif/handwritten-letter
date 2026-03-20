@@ -30,7 +30,13 @@ const STYLE_CONFIG = {
   },
 };
 
-function generateLetterData({ text, style, recipientName, senderName }) {
+// Paper colors per service type — inmate mail requires white paper (all states)
+const PAPER_COLOR = {
+  premium: '#fdf6e3',  // warm cream cardstock
+  inmate: '#ffffff',   // white paper (facility compliance)
+};
+
+function generateLetterData({ text, style, recipientName, senderName, serviceType }) {
   const config = STYLE_CONFIG[style] || STYLE_CONFIG.casual;
 
   const lines = formatLetterText(text, recipientName, senderName);
@@ -59,7 +65,7 @@ function generateLetterData({ text, style, recipientName, senderName }) {
     characters,
     width: 700,
     height: Math.max(400, y + 60),
-    backgroundColor: '#fdf6e3',
+    backgroundColor: PAPER_COLOR[serviceType] || PAPER_COLOR.premium,
     style: config,
   };
 }
