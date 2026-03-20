@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const router = express.Router();
 const db = require('../db');
 const config = require('../config');
+const logger = require('../logger');
 const { authenticate, generateToken } = require('../middleware/auth');
 const { sendWelcomeEmail, sendEmail } = require('../services/emailService');
 const { createCustomer } = require('../services/stripeService');
@@ -52,7 +53,7 @@ router.post('/signup', async (req, res) => {
 
     res.status(201).json({ user, token });
   } catch (err) {
-    console.error('Signup error:', err);
+    logger.error({ err }, 'Signup error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -85,7 +86,7 @@ router.post('/login', async (req, res) => {
       token,
     });
   } catch (err) {
-    console.error('Login error:', err);
+    logger.error({ err }, 'Login error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -103,7 +104,7 @@ router.get('/me', authenticate, async (req, res) => {
 
     res.json(result.rows[0]);
   } catch (err) {
-    console.error('Get profile error:', err);
+    logger.error({ err }, 'Get profile error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -118,7 +119,7 @@ router.put('/profile', authenticate, async (req, res) => {
     );
     res.json(result.rows[0]);
   } catch (err) {
-    console.error('Update profile error:', err);
+    logger.error({ err }, 'Update profile error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -163,7 +164,7 @@ router.post('/forgot-password', async (req, res) => {
 
     res.json({ message: 'If that email exists, a reset link has been sent.' });
   } catch (err) {
-    console.error('Forgot password error:', err);
+    logger.error({ err }, 'Forgot password error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -197,7 +198,7 @@ router.post('/reset-password', async (req, res) => {
 
     res.json({ message: 'Password has been reset. You can now log in.' });
   } catch (err) {
-    console.error('Reset password error:', err);
+    logger.error({ err }, 'Reset password error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });

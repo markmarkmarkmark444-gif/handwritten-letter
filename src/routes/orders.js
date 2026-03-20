@@ -6,6 +6,7 @@ const subscriptionService = require('../services/subscriptionService');
 const stripeService = require('../services/stripeService');
 const { sendOrderConfirmation } = require('../services/emailService');
 const { submitOrder } = require('../services/printfulService');
+const logger = require('../logger');
 const db = require('../db');
 
 router.post('/', authenticate, async (req, res) => {
@@ -39,7 +40,7 @@ router.post('/', authenticate, async (req, res) => {
             paymentClientSecret = paymentIntent.client_secret;
           }
         } catch (err) {
-          console.error('Payment error:', err);
+          logger.error({ err }, 'Payment error');
           return res.status(402).json({ error: 'Payment failed' });
         }
       }
@@ -63,7 +64,7 @@ router.post('/', authenticate, async (req, res) => {
         });
       }
     }).catch((err) => {
-      console.error('Printful submission error:', err.message);
+      logger.error({ err, orderId: order.id }, 'Printful submission error');
     });
 
     sendOrderConfirmation(user.email, order).catch(() => {});
@@ -76,7 +77,7 @@ router.post('/', authenticate, async (req, res) => {
 
     res.status(201).json(response);
   } catch (err) {
-    console.error('Create order error:', err);
+    logger.error({ err }, 'Create order error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -88,7 +89,7 @@ router.get('/', authenticate, async (req, res) => {
     const orders = await orderService.getOrdersByUser(req.user.id, limit, offset);
     res.json(orders);
   } catch (err) {
-    console.error('Get orders error:', err);
+    logger.error({ err }, 'Get orders error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -101,7 +102,7 @@ router.get('/:id', authenticate, async (req, res) => {
     }
     res.json(order);
   } catch (err) {
-    console.error('Get order error:', err);
+    logger.error({ err }, 'Get order error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });

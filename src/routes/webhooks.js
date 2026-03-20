@@ -3,7 +3,25 @@ const router = express.Router();
 const { constructWebhookEvent } = require('../services/stripeService');
 const { renewSubscription } = require('../services/subscriptionService');
 const { sendEmail } = require('../services/emailService');
+const logger = require('../logger');
 const db = require('../db');
+
+// Track processed event IDs to prevent duplicate processing
+const processedEvents = new Set();
+const MAX_EVENTS = 10000;
+
+function markProcessed(eventId) {
+  if (processedEvents.size >= MAX_EVENTS) {
+    // Evict oldest entries (Set iterates in insertion order)
+    const iter = processedEvents.values();
+    for (let i = 0; i < 1000; i++) iter.next();
+    const remaining = [];
+    for (const v of processedEvents) remaining.push(v);
+    processedEvents.clear();
+    remaining.slice(1000).forEach(v => processedEvents.add(v));
+  }
+  processedEvents.add(eventId);
+}
 
 // Stripe webhook — needs raw body
 router.post('/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
@@ -11,7 +29,13 @@ router.post('/stripe', express.raw({ type: 'application/json' }), async (req, re
     const sig = req.headers['stripe-signature'];
     const event = constructWebhookEvent(req.body, sig);
 
-    console.log(`[Stripe webhook] ${event.type}`);
+    // Idempotency check — skip already-processed events
+    if (processedEvents.has(event.id)) {
+      logger.info({ eventId: event.id, type: event.type }, 'Webhook event already processed, skipping');
+      return res.json({ received: true, duplicate: true });
+    }
+
+    logger.info({ eventId: event.id, type: event.type }, 'Stripe webhook received');
 
     switch (event.type) {
       // Payment succeeded — renew subscription letters for the new billing period
@@ -122,9 +146,10 @@ router.post('/stripe', express.raw({ type: 'application/json' }), async (req, re
       }
     }
 
+    markProcessed(event.id);
     res.json({ received: true });
   } catch (err) {
-    console.error('Webhook error:', err.message);
+    logger.error({ err }, 'Webhook error');
     res.status(400).json({ error: 'Webhook error' });
   }
 });

@@ -3,6 +3,7 @@ const router = express.Router();
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const orderService = require('../services/orderService');
 const { sendShippingUpdate } = require('../services/emailService');
+const logger = require('../logger');
 const db = require('../db');
 
 router.use(authenticate, requireAdmin);
@@ -23,7 +24,7 @@ router.get('/stats', async (req, res) => {
       totalUsers: parseInt(userCount.rows[0].count),
     });
   } catch (err) {
-    console.error('Admin stats error:', err);
+    logger.error({ err }, 'Admin stats error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -35,7 +36,7 @@ router.get('/orders', async (req, res) => {
     const orders = await orderService.getAllOrders(limit, offset);
     res.json(orders);
   } catch (err) {
-    console.error('Admin orders error:', err);
+    logger.error({ err }, 'Admin orders error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -68,7 +69,7 @@ router.put('/orders/:id/status', async (req, res) => {
 
     res.json(order);
   } catch (err) {
-    console.error('Admin update order error:', err);
+    logger.error({ err }, 'Admin update order error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -84,7 +85,7 @@ router.get('/users', async (req, res) => {
     );
     res.json(result.rows);
   } catch (err) {
-    console.error('Admin users error:', err);
+    logger.error({ err }, 'Admin users error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

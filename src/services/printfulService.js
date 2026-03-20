@@ -1,4 +1,5 @@
 const config = require('../config');
+const logger = require('../logger');
 
 function isConfigured() {
   return config.printful.apiKey && !config.printful.apiKey.includes('your_printful');
@@ -6,7 +7,7 @@ function isConfigured() {
 
 async function submitOrder(order) {
   if (!isConfigured()) {
-    console.log(`[Printful skipped - no API key] Order #${order.id} for ${order.recipient_name}`);
+    logger.info({ orderId: order.id, recipient: order.recipient_name }, 'Printful skipped - no API key');
     return { result: { id: null, status: 'skipped' } };
   }
 
@@ -31,7 +32,7 @@ async function submitOrder(order) {
   // In sandbox mode, don't auto-confirm orders so no real charges occur
   if (config.printful.sandbox) {
     orderPayload.confirm = false;
-    console.log(`[Printful sandbox] Submitting order #${order.id} (not confirmed)`);
+    logger.info({ orderId: order.id }, 'Printful sandbox: submitting order (not confirmed)');
   }
 
   const response = await fetch(`${config.printful.baseUrl}/orders`, {
@@ -51,7 +52,7 @@ async function submitOrder(order) {
   const result = await response.json();
 
   if (config.printful.sandbox) {
-    console.log(`[Printful sandbox] Order created: ${result?.result?.id || 'unknown'} (draft — not charged)`);
+    logger.info({ printfulId: result?.result?.id }, 'Printful sandbox: order created (draft)');
   }
 
   return result;

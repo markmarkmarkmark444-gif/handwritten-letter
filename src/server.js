@@ -3,7 +3,9 @@ const express = require('express');
 const path = require('path');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const cors = require('cors');
 const config = require('./config');
+const logger = require('./logger');
 
 const authRoutes = require('./routes/auth');
 const letterRoutes = require('./routes/letter');
@@ -17,6 +19,13 @@ const app = express();
 // Security headers
 app.use(helmet({
   contentSecurityPolicy: false, // Allow inline scripts for frontend pages
+}));
+
+// CORS — allow cross-origin API access
+app.use(cors({
+  origin: process.env.CORS_ORIGIN || '*',
+  methods: ['GET', 'POST', 'PUT', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 // Trust proxy for Railway / reverse proxy deployments
@@ -109,12 +118,15 @@ app.get('/', (req, res) => {
 
 // Global error handler
 app.use((err, req, res, _next) => {
-  console.error('Unhandled error:', err.message);
+  logger.error({ err, method: req.method, url: req.url }, 'Unhandled error');
   res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(config.port, () => {
-  console.log(`Handwritten Letter service running on port ${config.port}`);
-});
+// Only start listener when run directly (not when imported for tests)
+if (require.main === module) {
+  app.listen(config.port, () => {
+    logger.info({ port: config.port }, 'Handwritten Letter service running');
+  });
+}
 
 module.exports = app;

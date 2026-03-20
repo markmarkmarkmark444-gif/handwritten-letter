@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { authenticate } = require('../middleware/auth');
 const config = require('../config');
+const logger = require('../logger');
 const subscriptionService = require('../services/subscriptionService');
 const stripeService = require('../services/stripeService');
 const db = require('../db');
@@ -32,7 +33,7 @@ router.get('/current', authenticate, async (req, res) => {
     const tierConfig = subscriptionService.getTierConfig(subscription.tier_id);
     res.json({ subscription, tier: tierConfig });
   } catch (err) {
-    console.error('Get subscription error:', err);
+    logger.error({ err }, 'Get subscription error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -50,6 +51,12 @@ router.post('/subscribe', authenticate, async (req, res) => {
       return res.status(400).json({ error: 'Invalid tier or pay-as-you-go cannot be subscribed' });
     }
 
+    // Prevent duplicate active subscriptions
+    const existing = await subscriptionService.getActiveSubscription(req.user.id);
+    if (existing) {
+      return res.status(409).json({ error: 'You already have an active subscription. Cancel it first before subscribing to a new tier.' });
+    }
+
     const userResult = await db.query('SELECT stripe_customer_id FROM users WHERE id = $1', [req.user.id]);
     const user = userResult.rows[0];
 
@@ -58,7 +65,7 @@ router.post('/subscribe', authenticate, async (req, res) => {
       try {
         stripeSubscription = await stripeService.createSubscription(user.stripe_customer_id, tierId);
       } catch (err) {
-        console.error('Stripe subscription error:', err);
+        logger.error({ err }, 'Stripe subscription error');
         return res.status(402).json({ error: 'Payment setup failed' });
       }
     }
@@ -74,7 +81,7 @@ router.post('/subscribe', authenticate, async (req, res) => {
       clientSecret: stripeSubscription?.latest_invoice?.payment_intent?.client_secret,
     });
   } catch (err) {
-    console.error('Subscribe error:', err);
+    logger.error({ err }, 'Subscribe error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });
@@ -91,14 +98,14 @@ router.post('/cancel', authenticate, async (req, res) => {
       try {
         await stripeService.cancelSubscription(subscription.stripe_subscription_id);
       } catch (err) {
-        console.error('Stripe cancel error:', err);
+        logger.error({ err }, 'Stripe cancel error');
       }
     }
 
     const canceled = await subscriptionService.cancelSubscription(subscription.id);
     res.json(canceled);
   } catch (err) {
-    console.error('Cancel subscription error:', err);
+    logger.error({ err }, 'Cancel subscription error');
     res.status(500).json({ error: 'Internal server error' });
   }
 });

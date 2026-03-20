@@ -1,4 +1,5 @@
 const config = require('../config');
+const logger = require('../logger');
 
 // Escape HTML entities to prevent injection in email templates
 function escHtml(str) {
@@ -12,7 +13,7 @@ function escHtml(str) {
 
 async function sendEmail(to, subject, html) {
   if (!config.sendgrid.apiKey) {
-    console.log(`[Email skipped - no API key] To: ${to}, Subject: ${subject}`);
+    logger.info({ to, subject }, 'Email skipped - no API key');
     return { statusCode: 200, skipped: true };
   }
 

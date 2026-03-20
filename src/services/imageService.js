@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { generateLetterData } = require('./letterService');
 const config = require('../config');
+const logger = require('../logger');
 
 const OUTPUT_DIR = path.join(__dirname, '..', '..', 'output', 'letters');
 const MAX_LOCAL_FILES = 500;
@@ -101,7 +102,7 @@ function cleanupOldFiles() {
       }
     }
   } catch (err) {
-    console.error('Image cleanup error:', err.message);
+    logger.error({ err }, 'Image cleanup error');
   }
 }
 
@@ -121,7 +122,7 @@ async function saveLetterImage(orderId, { text, style, recipientName, senderName
   try {
     publicUrl = await uploadToS3(buffer, filename);
   } catch (err) {
-    console.error('S3 upload failed, using local path:', err.message);
+    logger.error({ err }, 'S3 upload failed, using local path');
   }
 
   // Cleanup old local files to prevent disk fill
