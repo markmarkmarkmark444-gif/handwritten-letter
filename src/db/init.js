@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
   service_type VARCHAR(20) NOT NULL CHECK (service_type IN ('premium', 'inmate')),
+  item_type VARCHAR(20) NOT NULL DEFAULT 'letter' CHECK (item_type IN ('letter', 'card')),
+  card_occasion VARCHAR(50),
   recipient_name VARCHAR(255) NOT NULL,
   recipient_address TEXT,
   letter_text TEXT NOT NULL,

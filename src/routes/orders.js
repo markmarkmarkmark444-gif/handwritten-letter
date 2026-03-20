@@ -11,11 +11,16 @@ const db = require('../db');
 
 router.post('/', authenticate, async (req, res) => {
   try {
-    const { recipientName, recipientAddress, letterText, letterStyle } = req.body;
+    const { recipientName, recipientAddress, letterText, letterStyle, itemType, cardOccasion } = req.body;
 
     if (!recipientName || !letterText) {
       return res.status(400).json({ error: 'Recipient name and letter text are required' });
     }
+
+    const validItemTypes = ['letter', 'card'];
+    const validOccasions = ['birthday', 'christmas', 'mothers_day', 'fathers_day', 'easter', 'thanksgiving', 'thinking_of_you', 'general'];
+    const resolvedItemType = validItemTypes.includes(itemType) ? itemType : 'letter';
+    const resolvedOccasion = resolvedItemType === 'card' && validOccasions.includes(cardOccasion) ? cardOccasion : null;
 
     const userResult = await db.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
     const user = userResult.rows[0];
@@ -54,6 +59,8 @@ router.post('/', authenticate, async (req, res) => {
       letterText,
       letterStyle: letterStyle || 'casual',
       priceCents,
+      itemType: resolvedItemType,
+      cardOccasion: resolvedOccasion,
     });
 
     // Submit to Printful asynchronously

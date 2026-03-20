@@ -2,11 +2,11 @@ const db = require('../db');
 const { generateLetterData } = require('./letterService');
 const { saveLetterImage } = require('./imageService');
 
-async function createOrder({ userId, serviceType, recipientName, recipientAddress, letterText, letterStyle, priceCents }) {
+async function createOrder({ userId, serviceType, recipientName, recipientAddress, letterText, letterStyle, priceCents, itemType, cardOccasion }) {
   const result = await db.query(
-    `INSERT INTO orders (user_id, service_type, recipient_name, recipient_address, letter_text, letter_style, price_cents)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-    [userId, serviceType, recipientName, recipientAddress, letterText, letterStyle, priceCents]
+    `INSERT INTO orders (user_id, service_type, item_type, card_occasion, recipient_name, recipient_address, letter_text, letter_style, price_cents)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [userId, serviceType, itemType || 'letter', cardOccasion || null, recipientName, recipientAddress, letterText, letterStyle, priceCents]
   );
 
   const order = result.rows[0];

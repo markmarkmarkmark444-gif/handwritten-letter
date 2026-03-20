@@ -116,6 +116,17 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
 
+// LetterBridge pages
+const lbPages = ['signup', 'login', 'compose', 'onboarding'];
+app.get('/letterbridge', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'letterbridge', 'index.html'));
+});
+for (const page of lbPages) {
+  app.get(`/letterbridge/${page}`, (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'letterbridge', `${page}.html`));
+  });
+}
+
 // Global error handler
 app.use((err, req, res, _next) => {
   logger.error({ err, method: req.method, url: req.url }, 'Unhandled error');

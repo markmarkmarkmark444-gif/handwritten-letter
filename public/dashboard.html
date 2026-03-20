@@ -35,7 +35,7 @@
     const user = getUser();
     document.getElementById('welcome').innerHTML =
       `<p>Welcome back, <strong>${esc(user.full_name)}</strong>!` +
-      (user.service_type === 'premium' ? ' (Premium Business)' : ' (Inmate Correspondence)') +
+      (user.service_type === 'premium' ? ' (Premium Business)' : ' (LetterBridge)') +
       `</p>`;
 
     (async () => {

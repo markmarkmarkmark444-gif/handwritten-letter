@@ -197,6 +197,32 @@ describe('API Integration Tests', () => {
     });
   });
 
+  describe('LetterBridge Pages', () => {
+    it('GET /letterbridge returns HTML (may redirect)', async () => {
+      const res = await request('GET', '/letterbridge/');
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.headers['content-type'].includes('html'));
+    });
+
+    it('GET /letterbridge/signup returns HTML', async () => {
+      const res = await request('GET', '/letterbridge/signup');
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.headers['content-type'].includes('html'));
+    });
+
+    it('GET /letterbridge/login returns HTML', async () => {
+      const res = await request('GET', '/letterbridge/login');
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.headers['content-type'].includes('html'));
+    });
+
+    it('GET /letterbridge/compose returns HTML', async () => {
+      const res = await request('GET', '/letterbridge/compose');
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.headers['content-type'].includes('html'));
+    });
+  });
+
   describe('CORS', () => {
     it('responds with CORS headers', async () => {
       const res = await request('GET', '/api/config/public');
