@@ -1,0 +1,51 @@
+<evaluation>
+  <qa_pair>
+    <question>What are the three available handwriting styles offered by InkSent?</question>
+    <answer>casual, formal, playful</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>How much does the Growth tier subscription cost per month for premium business letters?</question>
+    <answer>$249</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What is the maximum number of letters included in the most expensive premium subscription tier?</question>
+    <answer>500</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>How many letters per month does the Basic inmate correspondence tier include?</question>
+    <answer>6</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What is the maximum character length allowed for letter text when composing a letter?</question>
+    <answer>5000</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What is the minimum password length required when creating a new InkSent account?</question>
+    <answer>8</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What are the two service types available when signing up for InkSent?</question>
+    <answer>premium, inmate</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What is the default number of orders returned when listing orders without specifying a limit?</question>
+    <answer>20</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>What is the maximum number of orders you can retrieve in a single list request?</question>
+    <answer>100</answer>
+  </qa_pair>
+
+  <qa_pair>
+    <question>Which InkSent MCP tool is marked with destructiveHint=true?</question>
+    <answer>inksent_cancel_subscription</answer>
+  </qa_pair>
+</evaluation>
