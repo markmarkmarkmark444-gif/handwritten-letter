@@ -1,4 +1,5 @@
 require('dotenv').config();
+const Sentry = require('@sentry/node');
 const express = require('express');
 const path = require('path');
 const helmet = require('helmet');
@@ -6,6 +7,16 @@ const rateLimit = require('express-rate-limit');
 const cors = require('cors');
 const config = require('./config');
 const logger = require('./logger');
+
+// Initialize Sentry before anything else
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV || 'development',
+    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.2 : 1.0,
+  });
+  logger.info('Sentry error monitoring initialized');
+}
 
 const authRoutes = require('./routes/auth');
 const letterRoutes = require('./routes/letter');
@@ -125,6 +136,11 @@ for (const page of lbPages) {
   app.get(`/letterbridge/${page}`, (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', 'letterbridge', `${page}.html`));
   });
+}
+
+// Sentry error handler (must be before global error handler)
+if (process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
 }
 
 // Global error handler
