@@ -2,8 +2,27 @@ const { createCanvas } = require('canvas');
 const fs = require('fs');
 const path = require('path');
 const { generateLetterData } = require('./letterService');
+const config = require('../config');
 
 const OUTPUT_DIR = path.join(__dirname, '..', '..', 'output', 'letters');
+const MAX_LOCAL_FILES = 500;
+
+let s3Client = null;
+
+function getS3Client() {
+  if (s3Client) return s3Client;
+  if (!config.s3.bucket || !config.s3.accessKeyId) return null;
+
+  const { S3Client } = require('@aws-sdk/client-s3');
+  s3Client = new S3Client({
+    region: config.s3.region,
+    credentials: {
+      accessKeyId: config.s3.accessKeyId,
+      secretAccessKey: config.s3.secretAccessKey,
+    },
+  });
+  return s3Client;
+}
 
 function ensureOutputDir() {
   if (!fs.existsSync(OUTPUT_DIR)) {
@@ -52,7 +71,41 @@ function renderLetterImage({ text, style, recipientName, senderName }) {
   return { canvas, letterData };
 }
 
-function saveLetterImage(orderId, { text, style, recipientName, senderName }) {
+async function uploadToS3(buffer, filename) {
+  const client = getS3Client();
+  if (!client) return null;
+
+  const { PutObjectCommand } = require('@aws-sdk/client-s3');
+  const key = `letters/${filename}`;
+
+  await client.send(new PutObjectCommand({
+    Bucket: config.s3.bucket,
+    Key: key,
+    Body: buffer,
+    ContentType: 'image/png',
+  }));
+
+  return `https://${config.s3.bucket}.s3.${config.s3.region}.amazonaws.com/${key}`;
+}
+
+function cleanupOldFiles() {
+  try {
+    if (!fs.existsSync(OUTPUT_DIR)) return;
+    const files = fs.readdirSync(OUTPUT_DIR)
+      .map(f => ({ name: f, time: fs.statSync(path.join(OUTPUT_DIR, f)).mtimeMs }))
+      .sort((a, b) => b.time - a.time);
+
+    if (files.length > MAX_LOCAL_FILES) {
+      for (const file of files.slice(MAX_LOCAL_FILES)) {
+        fs.unlinkSync(path.join(OUTPUT_DIR, file.name));
+      }
+    }
+  } catch (err) {
+    console.error('Image cleanup error:', err.message);
+  }
+}
+
+async function saveLetterImage(orderId, { text, style, recipientName, senderName }) {
   ensureOutputDir();
 
   const { canvas } = renderLetterImage({ text, style, recipientName, senderName });
@@ -63,10 +116,21 @@ function saveLetterImage(orderId, { text, style, recipientName, senderName }) {
   const buffer = canvas.toBuffer('image/png');
   fs.writeFileSync(filepath, buffer);
 
+  // Try S3 upload for public URL (needed by Printful)
+  let publicUrl = null;
+  try {
+    publicUrl = await uploadToS3(buffer, filename);
+  } catch (err) {
+    console.error('S3 upload failed, using local path:', err.message);
+  }
+
+  // Cleanup old local files to prevent disk fill
+  cleanupOldFiles();
+
   return {
     filename,
     filepath,
-    url: `/output/letters/${filename}`,
+    url: publicUrl || `/output/letters/${filename}`,
     size: buffer.length,
   };
 }

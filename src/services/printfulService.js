@@ -88,8 +88,10 @@ async function getOrderStatus(printfulOrderId) {
 }
 
 function getVariantForService(serviceType) {
-  // Printful variant IDs for different paper/fulfillment types
-  return serviceType === 'premium' ? 'premium_letter_variant' : 'standard_letter_variant';
+  // Printful variant IDs configured via environment variables
+  return serviceType === 'premium'
+    ? (config.printful.premiumVariantId || 'premium_letter_variant')
+    : (config.printful.standardVariantId || 'standard_letter_variant');
 }
 
 function getStatus() {

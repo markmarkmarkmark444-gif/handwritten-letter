@@ -13,12 +13,18 @@ const config = {
     apiKey: process.env.SENDGRID_API_KEY || '',
     fromEmail: process.env.SENDGRID_FROM_EMAIL || 'noreply@handwrittenletter.com',
   },
+  s3: {
+    bucket: process.env.S3_BUCKET || '',
+    region: process.env.S3_REGION || 'us-east-1',
+    accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+  },
   printful: {
     apiKey: process.env.PRINTFUL_API_KEY || '',
-    baseUrl: process.env.NODE_ENV === 'production'
-      ? 'https://api.printful.com'
-      : 'https://api.printful.com',
+    baseUrl: 'https://api.printful.com',
     sandbox: process.env.NODE_ENV !== 'production',
+    premiumVariantId: process.env.PRINTFUL_PREMIUM_VARIANT_ID || '',
+    standardVariantId: process.env.PRINTFUL_STANDARD_VARIANT_ID || '',
   },
   subscriptionTiers: {
     premium: {

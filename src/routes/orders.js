@@ -21,6 +21,7 @@ router.post('/', authenticate, async (req, res) => {
 
     const subscription = await subscriptionService.getActiveSubscription(req.user.id);
     let priceCents = 0;
+    let paymentClientSecret = null;
 
     if (subscription && subscription.letters_remaining > 0) {
       await subscriptionService.decrementLetters(subscription.id);
@@ -30,10 +31,13 @@ router.post('/', authenticate, async (req, res) => {
 
       if (user.stripe_customer_id) {
         try {
-          await stripeService.createPaymentIntent(priceCents, user.stripe_customer_id, {
+          const paymentIntent = await stripeService.createPaymentIntent(priceCents, user.stripe_customer_id, {
             userId: String(req.user.id),
             serviceType: user.service_type,
           });
+          if (paymentIntent?.client_secret) {
+            paymentClientSecret = paymentIntent.client_secret;
+          }
         } catch (err) {
           console.error('Payment error:', err);
           return res.status(402).json({ error: 'Payment failed' });
@@ -64,7 +68,13 @@ router.post('/', authenticate, async (req, res) => {
 
     sendOrderConfirmation(user.email, order).catch(() => {});
 
-    res.status(201).json(order);
+    const response = { ...order };
+    if (paymentClientSecret) {
+      response.paymentClientSecret = paymentClientSecret;
+      response.requiresPaymentConfirmation = true;
+    }
+
+    res.status(201).json(response);
   } catch (err) {
     console.error('Create order error:', err);
     res.status(500).json({ error: 'Internal server error' });
