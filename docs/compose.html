@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compose Letter - Handwritten Letter</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Compose a Letter</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <div class="compose-layout">
+      <div class="compose-form">
+        <form id="compose-form">
+          <div class="form-group">
+            <label for="recipientName">Recipient Name</label>
+            <input type="text" id="recipientName" required placeholder="Who is this letter for?">
+          </div>
+          <div class="form-group">
+            <label for="recipientAddress">Recipient Address</label>
+            <textarea id="recipientAddress" rows="3" placeholder="Mailing address for fulfillment"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="style">Handwriting Style</label>
+            <select id="style">
+              <option value="casual">Casual</option>
+              <option value="formal">Formal</option>
+              <option value="playful">Playful</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="text">Letter Content</label>
+            <textarea id="text" rows="10" required placeholder="Write your letter here..."></textarea>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="preview-btn" class="btn btn-secondary">Preview</button>
+            <button type="submit" class="btn">Send Order</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="compose-preview">
+        <h3>Preview</h3>
+        <canvas id="letter-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    const canvas = document.getElementById('letter-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Preview using existing renderer
+    document.getElementById('preview-btn').addEventListener('click', async () => {
+      const res = await apiFetch('/api/letters/generate', {
+        method: 'POST',
+        body: {
+          text: document.getElementById('text').value,
+          style: document.getElementById('style').value,
+          recipientName: document.getElementById('recipientName').value,
+          senderName: '',
+        },
+      });
+      if (!res) return;
+      const data = await res.json();
+      renderLetter(data);
+    });
+
+    function renderLetter(data) {
+      canvas.width = data.width;
+      canvas.height = data.height;
+      ctx.fillStyle = data.backgroundColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const lineSpacing = data.style.lineHeight;
+      ctx.strokeStyle = '#e0d6c8';
+      ctx.lineWidth = 0.5;
+      for (let y = 60; y < data.height; y += lineSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(30, y);
+        ctx.lineTo(data.width - 30, y);
+        ctx.stroke();
+      }
+
+      for (const ch of data.characters) {
+        ctx.save();
+        ctx.translate(ch.x, ch.y);
+        ctx.rotate(ch.rotation);
+        ctx.font = ch.fontSize + 'px cursive';
+        ctx.fillStyle = ch.color;
+        ctx.fillText(ch.char, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    // Submit order
+    document.getElementById('compose-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('error');
+      const successEl = document.getElementById('success');
+      errEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+
+      const res = await apiFetch('/api/orders', {
+        method: 'POST',
+        body: {
+          recipientName: document.getElementById('recipientName').value,
+          recipientAddress: document.getElementById('recipientAddress').value,
+          letterText: document.getElementById('text').value,
+          letterStyle: document.getElementById('style').value,
+        },
+      });
+
+      if (!res) return;
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      successEl.textContent = `Order #${data.id} created! Your letter is being processed.`;
+      successEl.classList.remove('hidden');
+      document.getElementById('compose-form').reset();
+    });
+  </script>
+</body>
+</html>

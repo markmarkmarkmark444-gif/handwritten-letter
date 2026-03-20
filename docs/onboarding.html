@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — InkSent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Lato', sans-serif; }
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; }
+    .onboarding-container { max-width: 640px; margin: 0 auto; }
+    .tier-option {
+      background: white; border: 2px solid #e0dcd6; border-radius: 10px;
+      padding: 20px; text-align: center; cursor: pointer; transition: border-color 0.2s;
+    }
+    .tier-option:hover, .tier-option.selected { border-color: #1b2a4a; }
+    .tier-option.selected { background: #faf7f2; }
+    .tier-option h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .tier-option .price { font-size: 1.4rem; font-weight: 700; color: #1b2a4a; margin: 8px 0 4px; }
+    .tier-option .detail { font-size: 0.9rem; color: #636e72; }
+    .tier-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin: 24px 0; }
+    .compose-mini textarea { height: 120px; }
+    .skip-link { color: #636e72; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container onboarding-container">
+    <h1 class="text-center">Welcome to InkSent</h1>
+    <p class="text-center text-muted mb-24">Let's get you set up in three quick steps.</p>
+
+    <!-- Step indicators -->
+    <div class="onboarding-steps">
+      <div class="step-indicator active" id="ind-1">
+        <span class="step-number">1</span>
+        <span>Service</span>
+      </div>
+      <div class="step-indicator" id="ind-2">
+        <span class="step-number">2</span>
+        <span>Plan</span>
+      </div>
+      <div class="step-indicator" id="ind-3">
+        <span class="step-number">3</span>
+        <span>First Letter</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Confirm service type -->
+    <div class="step-content active" id="step-1">
+      <div class="card">
+        <h2>What will you use InkSent for?</h2>
+        <p class="text-muted mb-24">This helps us show the right pricing and features.</p>
+        <div class="btn-group">
+          <button class="btn" id="choose-premium" onclick="selectService('premium')">Business Letters</button>
+          <button class="btn btn-secondary" id="choose-inmate" onclick="selectService('inmate')">Inmate Correspondence</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Choose subscription tier -->
+    <div class="step-content" id="step-2">
+      <div class="card">
+        <h2>Choose Your Plan</h2>
+        <p class="text-muted">Pick the plan that fits your needs. You can change anytime.</p>
+        <div class="tier-options" id="tier-options"></div>
+        <button class="btn btn-full" id="subscribe-btn" disabled>Continue with Selected Plan</button>
+        <p class="text-center mt-8">
+          <span class="skip-link" onclick="goToStep(3)">Skip — I'll choose later</span>
+        </p>
+      </div>
+    </div>
+
+    <!-- Step 3: Compose first letter -->
+    <div class="step-content" id="step-3">
+      <div class="card">
+        <h2>Compose Your First Letter</h2>
+        <p class="text-muted mb-24">Try it out — write a short letter to see how it works.</p>
+        <div class="form-group compose-mini">
+          <label for="ob-recipient">Recipient Name</label>
+          <input type="text" id="ob-recipient" placeholder="e.g. Sarah Thompson">
+        </div>
+        <div class="form-group compose-mini">
+          <label for="ob-text">Your Message</label>
+          <textarea id="ob-text" placeholder="Write a few sentences..."></textarea>
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="previewLetter()">Preview Letter</button>
+          <a href="/compose" class="btn btn-secondary">Open Full Composer</a>
+        </div>
+        <div id="preview-result" class="mt-16 hidden">
+          <img id="preview-img" style="width:100%;border:1px solid #ddd;border-radius:8px;" alt="Letter preview">
+        </div>
+        <div class="text-center mt-24">
+          <a href="/dashboard" class="btn" style="background:#1b2a4a;padding:14px 36px;">Go to Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    const user = getUser();
+    let selectedService = user.service_type || 'premium';
+    let selectedTier = null;
+
+    // Highlight current service type
+    if (selectedService === 'inmate') {
+      document.getElementById('choose-inmate').classList.add('btn');
+    }
+
+    function goToStep(step) {
+      document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.step-indicator').forEach(el => el.classList.remove('active'));
+      document.getElementById('step-' + step).classList.add('active');
+      document.getElementById('ind-' + step).classList.add('active');
+      // Mark previous steps as done
+      for (let i = 1; i < step; i++) {
+        document.getElementById('ind-' + i).classList.add('done');
+      }
+    }
+
+    function selectService(type) {
+      selectedService = type;
+      goToStep(2);
+      loadTiers(type);
+    }
+
+    async function loadTiers(serviceType) {
+      const res = await apiFetch('/api/subscriptions/tiers?service=' + serviceType);
+      const tiers = res ? await res.json() : [];
+      const container = document.getElementById('tier-options');
+
+      container.innerHTML = tiers.filter(t => t.price).map(t => `
+        <div class="tier-option" data-tier="${esc(t.id)}" onclick="selectTier(this, '${esc(t.id)}')">
+          <h3>${esc(t.name)}</h3>
+          <div class="price">${esc(t.displayPrice)}</div>
+          <div class="detail">${parseInt(t.letters)} letters/month</div>
+        </div>`).join('');
+    }
+
+    function selectTier(el, tierId) {
+      document.querySelectorAll('.tier-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedTier = tierId;
+      document.getElementById('subscribe-btn').disabled = false;
+    }
+
+    document.getElementById('subscribe-btn').addEventListener('click', async () => {
+      if (!selectedTier) return;
+      const btn = document.getElementById('subscribe-btn');
+      btn.disabled = true;
+      btn.textContent = 'Setting up...';
+
+      const res = await apiFetch('/api/subscriptions/subscribe', {
+        method: 'POST',
+        body: { tierId: selectedTier },
+      });
+
+      if (res && res.ok) {
+        goToStep(3);
+      } else {
+        const data = res ? await res.json() : {};
+        alert(data.error || 'Subscription failed. You can set this up later from your dashboard.');
+        goToStep(3);
+      }
+    });
+
+    async function previewLetter() {
+      const recipient = document.getElementById('ob-recipient').value || 'Friend';
+      const text = document.getElementById('ob-text').value || 'Thank you for being amazing!';
+
+      const res = await fetch('/api/letters/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, style: 'casual', recipientName: recipient, senderName: user.full_name }),
+      });
+
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        document.getElementById('preview-img').src = url;
+        document.getElementById('preview-result').classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

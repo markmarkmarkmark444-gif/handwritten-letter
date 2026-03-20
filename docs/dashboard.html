@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Handwritten Letter</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Dashboard</h1>
+    <div id="welcome" class="mb-24"></div>
+
+    <div class="dashboard-grid">
+      <div class="card">
+        <h3>Subscription</h3>
+        <div id="sub-info">Loading...</div>
+      </div>
+      <div class="card">
+        <h3>Quick Actions</h3>
+        <a href="/compose" class="btn btn-full mb-8">Compose a Letter</a>
+        <a href="/orders" class="btn btn-secondary btn-full">View Orders</a>
+      </div>
+    </div>
+
+    <h2 class="mt-24">Recent Orders</h2>
+    <div id="recent-orders">Loading...</div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    const user = getUser();
+    document.getElementById('welcome').innerHTML =
+      `<p>Welcome back, <strong>${esc(user.full_name)}</strong>!` +
+      (user.service_type === 'premium' ? ' (Premium Business)' : ' (Inmate Correspondence)') +
+      `</p>`;
+
+    (async () => {
+      // Load subscription
+      const subRes = await apiFetch('/api/subscriptions/current');
+      const subData = subRes ? await subRes.json() : {};
+      const subEl = document.getElementById('sub-info');
+
+      if (subData.subscription) {
+        const s = subData.subscription;
+        subEl.innerHTML = `
+          <p><strong>${esc(subData.tier?.name || s.tier_id)}</strong></p>
+          <p>Letters remaining: ${parseInt(s.letters_remaining)}</p>
+          <p>Letters used: ${parseInt(s.letters_used)}</p>
+          <p>Status: <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span></p>`;
+      } else {
+        subEl.innerHTML = `<p>No active subscription. <a href="/subscriptions">Choose a plan</a></p>`;
+      }
+
+      // Load recent orders
+      const ordersRes = await apiFetch('/api/orders?limit=5');
+      const orders = ordersRes ? await ordersRes.json() : [];
+      const ordersEl = document.getElementById('recent-orders');
+
+      if (orders.length === 0) {
+        ordersEl.innerHTML = '<p class="text-muted">No orders yet. <a href="/compose">Send your first letter!</a></p>';
+      } else {
+        ordersEl.innerHTML = `<table class="table">
+          <thead><tr><th>ID</th><th>Recipient</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${orders.map(o => `
+            <tr>
+              <td>#${parseInt(o.id)}</td>
+              <td>${esc(o.recipient_name)}</td>
+              <td><span class="badge badge-${esc(o.status)}">${esc(o.status)}</span></td>
+              <td>${new Date(o.created_at).toLocaleDateString()}</td>
+            </tr>`).join('')}
+          </tbody></table>`;
+      }
+    })();
+  </script>
+</body>
+</html>
