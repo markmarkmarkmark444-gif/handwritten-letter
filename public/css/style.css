@@ -343,6 +343,13 @@ textarea {
 .step-content { display: none; }
 .step-content.active { display: block; }
 
+/* File input */
+input[type="file"] {
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
 /* Utilities */
 .hidden { display: none !important; }
 .text-center { text-align: center; }

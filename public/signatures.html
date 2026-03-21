@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Signatures - InkSent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container container-sm">
+    <h1>Saved Signatures</h1>
+    <p class="text-muted mb-24">Create reusable sign-offs for your letters. Your default signature will be auto-appended when composing.</p>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <div class="card mb-24">
+      <h3 id="form-title">New Signature</h3>
+      <form id="sig-form">
+        <input type="hidden" id="sig-id">
+        <div class="form-group">
+          <label for="sig-name">Name</label>
+          <input type="text" id="sig-name" required placeholder="e.g. Warm Regards, Professional, Friendly">
+        </div>
+        <div class="form-group">
+          <label for="sig-body">Signature Text</label>
+          <textarea id="sig-body" rows="4" required placeholder="Warm regards,&#10;Mark Smith&#10;CEO, Acme Corp&#10;(555) 123-4567"></textarea>
+        </div>
+        <div class="form-group" style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="sig-default" style="width:auto;">
+          <label for="sig-default" style="margin:0;font-weight:normal;">Set as default signature</label>
+        </div>
+        <div class="btn-group">
+          <button type="submit" class="btn">Save Signature</button>
+          <button type="button" class="btn btn-secondary hidden" id="cancel-edit" onclick="cancelEdit()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="signatures-list"></div>
+    <p id="empty-msg" class="text-muted text-center hidden">No signatures saved yet.</p>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    async function loadSignatures() {
+      const res = await apiFetch('/api/signatures');
+      if (!res) return;
+      const sigs = await res.json();
+      const list = document.getElementById('signatures-list');
+      document.getElementById('empty-msg').classList.toggle('hidden', sigs.length > 0);
+
+      list.innerHTML = sigs.map(s => `
+        <div class="card mb-8" style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <strong>${esc(s.name)}</strong>
+            ${s.is_default ? '<span class="badge badge-active" style="margin-left:8px;">Default</span>' : ''}
+            <pre style="margin-top:8px;white-space:pre-wrap;font-family:Georgia,serif;color:#555;font-size:0.9rem;">${esc(s.body)}</pre>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            <button class="btn btn-secondary" style="padding:6px 12px;font-size:0.85rem;" onclick="editSig(${s.id})">Edit</button>
+            ${!s.is_default ? '<button class="btn" style="padding:6px 12px;font-size:0.85rem;" onclick="setDefault(' + s.id + ')">Set Default</button>' : ''}
+            <button class="btn btn-danger" style="padding:6px 12px;font-size:0.85rem;" onclick="deleteSig(${s.id})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('sig-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('sig-id').value;
+      const body = {
+        name: document.getElementById('sig-name').value,
+        body: document.getElementById('sig-body').value,
+        isDefault: document.getElementById('sig-default').checked,
+      };
+
+      const url = id ? '/api/signatures/' + id : '/api/signatures';
+      const method = id ? 'PUT' : 'POST';
+      const res = await apiFetch(url, { method, body });
+      if (!res) return;
+      if (res.ok) {
+        document.getElementById('sig-form').reset();
+        document.getElementById('sig-id').value = '';
+        document.getElementById('form-title').textContent = 'New Signature';
+        document.getElementById('cancel-edit').classList.add('hidden');
+        loadSignatures();
+        showMsg('Signature saved!');
+      }
+    });
+
+    async function editSig(id) {
+      const res = await apiFetch('/api/signatures');
+      if (!res) return;
+      const sigs = await res.json();
+      const s = sigs.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('sig-id').value = s.id;
+      document.getElementById('sig-name').value = s.name;
+      document.getElementById('sig-body').value = s.body;
+      document.getElementById('sig-default').checked = s.is_default;
+      document.getElementById('form-title').textContent = 'Edit Signature';
+      document.getElementById('cancel-edit').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      document.getElementById('sig-form').reset();
+      document.getElementById('sig-id').value = '';
+      document.getElementById('form-title').textContent = 'New Signature';
+      document.getElementById('cancel-edit').classList.add('hidden');
+    }
+
+    async function setDefault(id) {
+      await apiFetch('/api/signatures/' + id, { method: 'PUT', body: { isDefault: true } });
+      loadSignatures();
+    }
+
+    async function deleteSig(id) {
+      if (!confirm('Delete this signature?')) return;
+      await apiFetch('/api/signatures/' + id, { method: 'DELETE' });
+      loadSignatures();
+    }
+
+    function showMsg(msg) {
+      const el = document.getElementById('success');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    loadSignatures();
+  </script>
+</body>
+</html>

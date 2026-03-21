@@ -97,6 +97,41 @@ async function seed() {
     }
   }
 
+  // Seed sample contacts and signatures for Alice
+  if (alice.rows.length > 0) {
+    const aliceId = alice.rows[0].id;
+
+    const existingContacts = await db.query('SELECT id FROM contacts WHERE user_id = $1', [aliceId]);
+    if (existingContacts.rows.length === 0) {
+      const contacts = [
+        { name: 'Sarah Thompson', address: '456 Oak Ave, Chicago IL 60601', email: 'sarah@client.com', birthday: '1985-06-15', tags: 'client,VIP' },
+        { name: 'Michael Park', address: '789 Pine St, San Francisco CA 94102', email: 'michael@tech.io', birthday: '1990-03-22', tags: 'client' },
+        { name: 'Lisa Wong', address: '321 Elm Dr, Austin TX 78701', email: 'lisa@startup.co', birthday: '1988-12-01', tags: 'prospect' },
+        { name: 'James Rivera', address: '555 Maple Ln, Denver CO 80201', email: 'james@corp.com', tags: 'client,real-estate' },
+      ];
+      for (const c of contacts) {
+        await db.query(
+          `INSERT INTO contacts (user_id, name, address, email, birthday, tags) VALUES ($1, $2, $3, $4, $5, $6)`,
+          [aliceId, c.name, c.address, c.email, c.birthday || null, c.tags]
+        );
+      }
+      console.log('  Created 4 sample contacts for Alice');
+    }
+
+    const existingSigs = await db.query('SELECT id FROM signatures WHERE user_id = $1', [aliceId]);
+    if (existingSigs.rows.length === 0) {
+      await db.query(
+        `INSERT INTO signatures (user_id, name, body, is_default) VALUES ($1, $2, $3, true)`,
+        [aliceId, 'Professional', 'Warm regards,\nAlice Chen\nCEO, Chen & Associates\n(555) 123-4567']
+      );
+      await db.query(
+        `INSERT INTO signatures (user_id, name, body, is_default) VALUES ($1, $2, $3, false)`,
+        [aliceId, 'Casual', 'Best,\nAlice']
+      );
+      console.log('  Created 2 sample signatures for Alice');
+    }
+  }
+
   console.log('\nSeed complete! All accounts use password: ' + SEED_PASSWORD);
   console.log('\nAccounts:');
   console.log('  alice@business.com  — Premium Pro (admin)');

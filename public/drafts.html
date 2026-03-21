@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drafts - InkSent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Saved Drafts</h1>
+    <p class="text-muted mb-24">Your in-progress letters are auto-saved here. Click any draft to continue editing.</p>
+    <div id="error" class="alert alert-error hidden"></div>
+
+    <div id="drafts-list"></div>
+    <p id="empty-msg" class="text-muted text-center mt-16 hidden">No drafts. Start composing and your work will be saved automatically.</p>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    async function loadDrafts() {
+      const res = await apiFetch('/api/drafts');
+      if (!res) return;
+      const drafts = await res.json();
+      const list = document.getElementById('drafts-list');
+      document.getElementById('empty-msg').classList.toggle('hidden', drafts.length > 0);
+
+      list.innerHTML = drafts.map(d => {
+        const preview = (d.letter_text || '').slice(0, 120);
+        const updated = new Date(d.updated_at).toLocaleString();
+        return `<div class="card mb-8" style="cursor:pointer;" onclick="openDraft(${d.id})">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+            <div style="flex:1;min-width:200px;">
+              <strong>${esc(d.recipient_name || 'Untitled draft')}</strong>
+              ${d.item_type === 'card' ? '<span class="badge badge-shipped" style="margin-left:8px;">Card</span>' : ''}
+              ${d.contact_name ? '<span class="text-muted" style="margin-left:8px;">to ' + esc(d.contact_name) + '</span>' : ''}
+              <p class="text-muted mt-8" style="font-size:0.9rem;">${esc(preview)}${preview.length < (d.letter_text || '').length ? '...' : ''}</p>
+              <p class="text-muted" style="font-size:0.8rem;">Last edited: ${updated}</p>
+            </div>
+            <button class="btn btn-danger" style="padding:6px 12px;font-size:0.85rem;" onclick="event.stopPropagation(); deleteDraft(${d.id})">Delete</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openDraft(id) {
+      window.location.href = '/compose?draftId=' + id;
+    }
+
+    async function deleteDraft(id) {
+      if (!confirm('Delete this draft?')) return;
+      await apiFetch('/api/drafts/' + id, { method: 'DELETE' });
+      loadDrafts();
+    }
+
+    loadDrafts();
+  </script>
+</body>
+</html>

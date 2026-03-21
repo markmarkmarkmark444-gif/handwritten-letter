@@ -20,8 +20,21 @@
       <div class="card">
         <h3>Quick Actions</h3>
         <a href="/compose" class="btn btn-full mb-8">Compose a Letter</a>
+        <a href="/cards" class="btn btn-secondary btn-full mb-8">Send a Greeting Card</a>
         <a href="/orders" class="btn btn-secondary btn-full">View Orders</a>
       </div>
+    </div>
+
+    <!-- Upcoming scheduled sends -->
+    <div id="scheduled-section" class="mt-24 hidden">
+      <h2>Upcoming Scheduled Sends</h2>
+      <div id="scheduled-list"></div>
+    </div>
+
+    <!-- Drafts -->
+    <div id="drafts-section" class="mt-24 hidden">
+      <h2>Recent Drafts</h2>
+      <div id="drafts-list"></div>
     </div>
 
     <h2 class="mt-24">Recent Orders</h2>
@@ -73,6 +86,39 @@
               <td>${new Date(o.created_at).toLocaleDateString()}</td>
             </tr>`).join('')}
           </tbody></table>`;
+      }
+
+      // Load scheduled sends
+      const schedRes = await apiFetch('/api/scheduled?status=scheduled');
+      const scheduled = schedRes ? await schedRes.json() : [];
+      if (scheduled.length > 0) {
+        const section = document.getElementById('scheduled-section');
+        section.classList.remove('hidden');
+        document.getElementById('scheduled-list').innerHTML = scheduled.slice(0, 5).map(s => `
+          <div class="card mb-8" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <div>
+              <strong>${esc(s.recipient_name)}</strong>
+              <span class="text-muted"> — ${new Date(s.send_date).toLocaleDateString()}</span>
+              ${s.recurring === 'yearly' ? '<span class="badge badge-shipped">Yearly</span>' : ''}
+            </div>
+            <a href="/scheduled" class="text-muted" style="font-size:0.85rem;">Manage</a>
+          </div>
+        `).join('');
+      }
+
+      // Load drafts
+      const draftsRes = await apiFetch('/api/drafts');
+      const drafts = draftsRes ? await draftsRes.json() : [];
+      if (drafts.length > 0) {
+        const section = document.getElementById('drafts-section');
+        section.classList.remove('hidden');
+        document.getElementById('drafts-list').innerHTML = drafts.slice(0, 3).map(d => `
+          <div class="card mb-8" style="cursor:pointer;" onclick="window.location.href='/compose?draftId=${d.id}'">
+            <strong>${esc(d.recipient_name || 'Untitled')}</strong>
+            <span class="text-muted"> — ${esc((d.letter_text || '').slice(0, 60))}...</span>
+            <span class="text-muted" style="font-size:0.8rem;margin-left:8px;">${new Date(d.updated_at).toLocaleDateString()}</span>
+          </div>
+        `).join('') + '<a href="/drafts" class="text-muted" style="font-size:0.85rem;">View all drafts</a>';
       }
     })();
   </script>

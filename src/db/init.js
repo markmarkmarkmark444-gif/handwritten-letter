@@ -78,6 +78,88 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_token ON password_reset_tok
 CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_expires ON password_reset_tokens(expires_at);
 CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_stripe_id ON subscriptions(stripe_subscription_id);
+
+-- Contacts / Address Book
+CREATE TABLE IF NOT EXISTS contacts (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(255) NOT NULL,
+  address TEXT,
+  email VARCHAR(255),
+  phone VARCHAR(50),
+  birthday DATE,
+  tags TEXT DEFAULT '',
+  notes TEXT DEFAULT '',
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_contacts_user_id ON contacts(user_id);
+CREATE INDEX IF NOT EXISTS idx_contacts_birthday ON contacts(birthday);
+
+-- Saved Signatures
+CREATE TABLE IF NOT EXISTS signatures (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  name VARCHAR(100) NOT NULL,
+  body TEXT NOT NULL,
+  is_default BOOLEAN DEFAULT false,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_signatures_user_id ON signatures(user_id);
+
+-- Drafts
+CREATE TABLE IF NOT EXISTS drafts (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  recipient_name VARCHAR(255) DEFAULT '',
+  recipient_address TEXT DEFAULT '',
+  letter_text TEXT DEFAULT '',
+  letter_style VARCHAR(50) DEFAULT 'casual',
+  item_type VARCHAR(20) DEFAULT 'letter',
+  card_occasion VARCHAR(50),
+  signature_id INTEGER REFERENCES signatures(id) ON DELETE SET NULL,
+  contact_id INTEGER REFERENCES contacts(id) ON DELETE SET NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_drafts_user_id ON drafts(user_id);
+
+-- Scheduled Sends
+CREATE TABLE IF NOT EXISTS scheduled_sends (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  contact_id INTEGER REFERENCES contacts(id) ON DELETE SET NULL,
+  recipient_name VARCHAR(255) NOT NULL,
+  recipient_address TEXT,
+  letter_text TEXT NOT NULL,
+  letter_style VARCHAR(50) DEFAULT 'casual',
+  item_type VARCHAR(20) DEFAULT 'letter',
+  card_occasion VARCHAR(50),
+  send_date DATE NOT NULL,
+  recurring VARCHAR(20) DEFAULT 'none' CHECK (recurring IN ('none', 'yearly')),
+  status VARCHAR(20) DEFAULT 'scheduled' CHECK (status IN ('scheduled', 'sent', 'failed', 'canceled')),
+  order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_scheduled_sends_user_id ON scheduled_sends(user_id);
+CREATE INDEX IF NOT EXISTS idx_scheduled_sends_date ON scheduled_sends(send_date);
+CREATE INDEX IF NOT EXISTS idx_scheduled_sends_status ON scheduled_sends(status);
+
+-- Greeting card templates
+CREATE TABLE IF NOT EXISTS card_templates (
+  id SERIAL PRIMARY KEY,
+  occasion VARCHAR(50) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  default_text TEXT NOT NULL,
+  style VARCHAR(50) DEFAULT 'formal',
+  created_at TIMESTAMP DEFAULT NOW()
+);
 `;
 
 async function initDatabase() {

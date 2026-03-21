@@ -102,7 +102,9 @@ function renderNav() {
   let links = `
     <a href="/dashboard">Dashboard</a>
     <a href="/compose">Compose</a>
+    <a href="/contacts">Contacts</a>
     <a href="/orders">Orders</a>
+    <a href="/scheduled">Scheduled</a>
     <a href="/subscriptions">Subscription</a>
     <a href="/profile">Profile</a>`;
 

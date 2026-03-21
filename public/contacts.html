@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacts - InkSent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Contacts &amp; Address Book</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <!-- Action bar -->
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+      <button class="btn" onclick="showAddForm()">Add Contact</button>
+      <button class="btn btn-secondary" onclick="showImportModal()">Import CSV</button>
+      <input type="text" id="search" placeholder="Search contacts..." style="flex:1; min-width:200px;" oninput="loadContacts()">
+    </div>
+
+    <!-- Upcoming Birthdays -->
+    <div id="birthdays-section" class="card mb-24 hidden">
+      <h3>Upcoming Birthdays (next 30 days)</h3>
+      <div id="birthdays-list" class="mt-8"></div>
+    </div>
+
+    <!-- Contact List -->
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Email</th>
+            <th>Birthday</th>
+            <th>Tags</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="contacts-body"></tbody>
+      </table>
+    </div>
+    <p id="empty-msg" class="text-muted text-center mt-16 hidden">No contacts yet. Add one or import a CSV file.</p>
+
+    <!-- Add/Edit Modal -->
+    <div id="contact-modal" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:100;">
+      <div class="card" style="width:90%;max-width:500px;max-height:90vh;overflow-y:auto;">
+        <h2 id="modal-title">Add Contact</h2>
+        <form id="contact-form">
+          <input type="hidden" id="contact-id">
+          <div class="form-group"><label for="c-name">Name *</label><input type="text" id="c-name" required></div>
+          <div class="form-group"><label for="c-address">Mailing Address</label><textarea id="c-address" rows="2"></textarea></div>
+          <div class="form-group"><label for="c-email">Email</label><input type="email" id="c-email"></div>
+          <div class="form-group"><label for="c-phone">Phone</label><input type="tel" id="c-phone"></div>
+          <div class="form-group"><label for="c-birthday">Birthday</label><input type="date" id="c-birthday"></div>
+          <div class="form-group"><label for="c-tags">Tags (comma-separated)</label><input type="text" id="c-tags" placeholder="client, VIP, real-estate"></div>
+          <div class="form-group"><label for="c-notes">Notes</label><textarea id="c-notes" rows="2"></textarea></div>
+          <div class="btn-group">
+            <button type="submit" class="btn">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div id="import-modal" class="hidden" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;z-index:100;">
+      <div class="card" style="width:90%;max-width:600px;max-height:90vh;overflow-y:auto;">
+        <h2>Import Contacts from CSV</h2>
+        <p class="text-muted mb-8">Upload a CSV file with columns: <strong>name</strong> (required), address, email, phone, birthday, tags</p>
+        <div class="form-group">
+          <label for="csv-file">Select CSV File</label>
+          <input type="file" id="csv-file" accept=".csv,text/csv" style="padding:8px;">
+        </div>
+        <p class="text-muted mb-8">Or paste CSV data directly:</p>
+        <div class="form-group">
+          <textarea id="csv-text" rows="6" placeholder="name,address,email,phone,birthday,tags&#10;John Smith,123 Main St,john@email.com,555-0123,1985-03-15,client"></textarea>
+        </div>
+        <div id="import-result" class="hidden alert alert-success"></div>
+        <div class="btn-group">
+          <button class="btn" onclick="importCSV()">Import</button>
+          <button class="btn btn-secondary" onclick="closeImportModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    async function loadContacts() {
+      const search = document.getElementById('search').value;
+      const params = search ? '?search=' + encodeURIComponent(search) : '';
+      const res = await apiFetch('/api/contacts' + params);
+      if (!res) return;
+      const contacts = await res.json();
+      const body = document.getElementById('contacts-body');
+      document.getElementById('empty-msg').classList.toggle('hidden', contacts.length > 0);
+
+      body.innerHTML = contacts.map(c => `<tr>
+        <td><strong>${esc(c.name)}</strong></td>
+        <td>${esc(c.address || '—')}</td>
+        <td>${esc(c.email || '—')}</td>
+        <td>${c.birthday ? new Date(c.birthday).toLocaleDateString() : '—'}</td>
+        <td>${c.tags ? c.tags.split(',').map(t => '<span class="badge badge-shipped">' + esc(t.trim()) + '</span> ').join('') : '—'}</td>
+        <td>
+          <button class="btn btn-secondary" style="padding:4px 10px;font-size:0.8rem;" onclick="editContact(${c.id})">Edit</button>
+          <button class="btn" style="padding:4px 10px;font-size:0.8rem;" onclick="composeFor(${c.id}, '${esc(c.name)}')">Write</button>
+          <button class="btn btn-danger" style="padding:4px 10px;font-size:0.8rem;" onclick="deleteContact(${c.id})">Del</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    async function loadBirthdays() {
+      const res = await apiFetch('/api/contacts/birthdays/upcoming?days=30');
+      if (!res) return;
+      const contacts = await res.json();
+      const section = document.getElementById('birthdays-section');
+      if (contacts.length === 0) { section.classList.add('hidden'); return; }
+      section.classList.remove('hidden');
+      document.getElementById('birthdays-list').innerHTML = contacts.map(c => {
+        const bd = new Date(c.birthday);
+        const month = bd.toLocaleString('default', { month: 'short' });
+        const day = bd.getDate();
+        return `<span style="display:inline-block;margin:4px 8px 4px 0;padding:4px 12px;background:#ffeaa7;border-radius:12px;font-size:0.85rem;">
+          <strong>${esc(c.name)}</strong> — ${month} ${day}
+          <button class="btn btn-secondary" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="composeFor(${c.id}, '${esc(c.name)}')">Send Card</button>
+        </span>`;
+      }).join('');
+    }
+
+    function showAddForm() {
+      document.getElementById('modal-title').textContent = 'Add Contact';
+      document.getElementById('contact-form').reset();
+      document.getElementById('contact-id').value = '';
+      document.getElementById('contact-modal').classList.remove('hidden');
+      document.getElementById('contact-modal').style.display = 'flex';
+    }
+
+    async function editContact(id) {
+      const res = await apiFetch('/api/contacts/' + id);
+      if (!res) return;
+      const c = await res.json();
+      document.getElementById('modal-title').textContent = 'Edit Contact';
+      document.getElementById('contact-id').value = c.id;
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-address').value = c.address || '';
+      document.getElementById('c-email').value = c.email || '';
+      document.getElementById('c-phone').value = c.phone || '';
+      document.getElementById('c-birthday').value = c.birthday ? c.birthday.split('T')[0] : '';
+      document.getElementById('c-tags').value = c.tags || '';
+      document.getElementById('c-notes').value = c.notes || '';
+      document.getElementById('contact-modal').classList.remove('hidden');
+      document.getElementById('contact-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('contact-modal').classList.add('hidden');
+      document.getElementById('contact-modal').style.display = 'none';
+    }
+
+    document.getElementById('contact-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('contact-id').value;
+      const body = {
+        name: document.getElementById('c-name').value,
+        address: document.getElementById('c-address').value,
+        email: document.getElementById('c-email').value,
+        phone: document.getElementById('c-phone').value,
+        birthday: document.getElementById('c-birthday').value || null,
+        tags: document.getElementById('c-tags').value,
+        notes: document.getElementById('c-notes').value,
+      };
+
+      const url = id ? '/api/contacts/' + id : '/api/contacts';
+      const method = id ? 'PUT' : 'POST';
+      const res = await apiFetch(url, { method, body });
+      if (!res) return;
+      if (res.ok) {
+        closeModal();
+        loadContacts();
+        loadBirthdays();
+        showSuccess(id ? 'Contact updated!' : 'Contact added!');
+      }
+    });
+
+    async function deleteContact(id) {
+      if (!confirm('Delete this contact?')) return;
+      await apiFetch('/api/contacts/' + id, { method: 'DELETE' });
+      loadContacts();
+    }
+
+    function composeFor(id, name) {
+      window.location.href = '/compose?contactId=' + id;
+    }
+
+    function showImportModal() {
+      document.getElementById('import-modal').classList.remove('hidden');
+      document.getElementById('import-modal').style.display = 'flex';
+      document.getElementById('import-result').classList.add('hidden');
+    }
+    function closeImportModal() {
+      document.getElementById('import-modal').classList.add('hidden');
+      document.getElementById('import-modal').style.display = 'none';
+    }
+
+    async function importCSV() {
+      let csv = document.getElementById('csv-text').value;
+
+      // If file selected, read it
+      const fileInput = document.getElementById('csv-file');
+      if (fileInput.files.length > 0) {
+        csv = await fileInput.files[0].text();
+      }
+
+      if (!csv.trim()) {
+        alert('Please paste CSV data or select a file');
+        return;
+      }
+
+      const res = await apiFetch('/api/contacts/import', { method: 'POST', body: { csv } });
+      if (!res) return;
+      const data = await res.json();
+
+      if (res.ok) {
+        const resultEl = document.getElementById('import-result');
+        resultEl.classList.remove('hidden');
+        resultEl.textContent = `Imported ${data.imported} contacts. ${data.errors > 0 ? data.errors + ' rows had errors.' : ''}`;
+        loadContacts();
+        loadBirthdays();
+      } else {
+        alert(data.error);
+      }
+    }
+
+    function showSuccess(msg) {
+      const el = document.getElementById('success');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    loadContacts();
+    loadBirthdays();
+  </script>
+</body>
+</html>

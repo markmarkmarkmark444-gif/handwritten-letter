@@ -24,6 +24,11 @@ const orderRoutes = require('./routes/orders');
 const subscriptionRoutes = require('./routes/subscriptions');
 const adminRoutes = require('./routes/admin');
 const webhookRoutes = require('./routes/webhooks');
+const contactRoutes = require('./routes/contacts');
+const signatureRoutes = require('./routes/signatures');
+const draftRoutes = require('./routes/drafts');
+const scheduledRoutes = require('./routes/scheduled');
+const cardRoutes = require('./routes/cards');
 
 const app = express();
 
@@ -114,9 +119,14 @@ app.use('/api/letters', letterRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/contacts', contactRoutes);
+app.use('/api/signatures', signatureRoutes);
+app.use('/api/drafts', draftRoutes);
+app.use('/api/scheduled', scheduledRoutes);
+app.use('/api/cards', cardRoutes);
 
 // SPA-style page serving
-const pages = ['login', 'signup', 'dashboard', 'compose', 'orders', 'subscriptions', 'profile', 'checkout', 'admin', 'forgot-password', 'reset-password', 'onboarding'];
+const pages = ['login', 'signup', 'dashboard', 'compose', 'orders', 'subscriptions', 'profile', 'checkout', 'admin', 'forgot-password', 'reset-password', 'onboarding', 'contacts', 'signatures', 'drafts', 'scheduled', 'cards'];
 for (const page of pages) {
   app.get(`/${page}`, (req, res) => {
     res.sendFile(path.join(__dirname, '..', 'public', `${page}.html`));

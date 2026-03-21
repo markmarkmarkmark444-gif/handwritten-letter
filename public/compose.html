@@ -3,19 +3,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Compose Letter - Handwritten Letter</title>
+  <title>Compose Letter - InkSent</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
   <nav id="nav" class="nav-bar"></nav>
   <div class="container">
-    <h1>Compose a Letter</h1>
+    <h1 id="page-title">Compose a Letter</h1>
     <div id="error" class="alert alert-error hidden"></div>
     <div id="success" class="alert alert-success hidden"></div>
+    <div id="draft-status" class="text-muted mb-8 hidden" style="font-size:0.85rem;"></div>
 
     <div class="compose-layout">
       <div class="compose-form">
         <form id="compose-form">
+          <!-- Item type toggle -->
+          <div class="form-group">
+            <label>Type</label>
+            <div class="btn-group">
+              <button type="button" class="btn" id="type-letter" onclick="setItemType('letter')">Letter</button>
+              <button type="button" class="btn btn-secondary" id="type-card" onclick="setItemType('card')">Greeting Card</button>
+            </div>
+          </div>
+
+          <!-- Card occasion (only for cards) -->
+          <div class="form-group hidden" id="occasion-group">
+            <label for="cardOccasion">Card Occasion</label>
+            <select id="cardOccasion" onchange="loadCardTemplates()">
+              <option value="">Select an occasion...</option>
+              <option value="birthday">Birthday</option>
+              <option value="christmas">Christmas</option>
+              <option value="mothers_day">Mother's Day</option>
+              <option value="fathers_day">Father's Day</option>
+              <option value="thanksgiving">Thanksgiving</option>
+              <option value="easter">Easter</option>
+              <option value="thinking_of_you">Thinking of You</option>
+              <option value="thank_you">Thank You</option>
+              <option value="congratulations">Congratulations</option>
+              <option value="sympathy">Sympathy</option>
+              <option value="get_well">Get Well</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+
+          <!-- Template picker (for cards) -->
+          <div class="form-group hidden" id="template-group">
+            <label for="cardTemplate">Use a Template</label>
+            <select id="cardTemplate" onchange="applyTemplate()">
+              <option value="">Write your own...</option>
+            </select>
+          </div>
+
+          <!-- Contact picker -->
+          <div class="form-group">
+            <label for="contactPicker">From Address Book</label>
+            <select id="contactPicker" onchange="fillFromContact()">
+              <option value="">Type manually or pick a contact...</option>
+            </select>
+          </div>
+
           <div class="form-group">
             <label for="recipientName">Recipient Name</label>
             <input type="text" id="recipientName" required placeholder="Who is this letter for?">
@@ -36,9 +82,44 @@
             <label for="text">Letter Content</label>
             <textarea id="text" rows="10" required placeholder="Write your letter here..."></textarea>
           </div>
+
+          <!-- Signature -->
+          <div class="form-group">
+            <label for="signaturePicker">Signature</label>
+            <select id="signaturePicker" onchange="applySignature()">
+              <option value="">No signature</option>
+            </select>
+            <a href="/signatures" class="text-muted" style="font-size:0.8rem;">Manage signatures</a>
+          </div>
+
+          <!-- Schedule option -->
+          <div class="form-group" id="schedule-section">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <input type="checkbox" id="enableSchedule" style="width:auto;" onchange="toggleSchedule()">
+              <label for="enableSchedule" style="margin:0;font-weight:normal;">Schedule for later</label>
+            </div>
+            <div id="schedule-fields" class="hidden">
+              <div class="form-group">
+                <label for="sendDate">Send Date</label>
+                <input type="date" id="sendDate">
+              </div>
+              <div class="form-group">
+                <label for="recurring">Recurring</label>
+                <select id="recurring">
+                  <option value="none">One-time only</option>
+                  <option value="yearly">Yearly (e.g. birthdays)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div class="btn-group">
             <button type="button" id="preview-btn" class="btn btn-secondary">Preview</button>
-            <button type="submit" class="btn">Send Order</button>
+            <button type="submit" class="btn" id="submit-btn">Send Order</button>
+          </div>
+          <div class="mt-8" style="display:flex;gap:12px;">
+            <button type="button" class="btn btn-secondary" style="font-size:0.85rem;padding:8px 16px;" onclick="saveDraftManual()">Save Draft</button>
+            <a href="/drafts" class="text-muted" style="font-size:0.85rem;align-self:center;">View Saved Drafts</a>
           </div>
         </form>
       </div>
@@ -56,13 +137,216 @@
 
     const canvas = document.getElementById('letter-canvas');
     const ctx = canvas.getContext('2d');
+    let currentDraftId = null;
+    let autoSaveTimer = null;
+    let itemType = 'letter';
+    let contacts = [];
+    let signatures = [];
+    let cardTemplates = [];
 
-    // Preview using existing renderer
+    // Parse URL params
+    const params = new URLSearchParams(window.location.search);
+
+    // Load contacts and signatures in parallel
+    async function init() {
+      const [contactsRes, sigsRes] = await Promise.all([
+        apiFetch('/api/contacts'),
+        apiFetch('/api/signatures'),
+      ]);
+
+      if (contactsRes) {
+        contacts = await contactsRes.json();
+        const picker = document.getElementById('contactPicker');
+        contacts.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name + (c.address ? ' — ' + c.address.split('\n')[0] : '');
+          picker.appendChild(opt);
+        });
+      }
+
+      if (sigsRes) {
+        signatures = await sigsRes.json();
+        const picker = document.getElementById('signaturePicker');
+        signatures.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name + (s.is_default ? ' (default)' : '');
+          picker.appendChild(opt);
+        });
+        // Auto-select default signature
+        const defaultSig = signatures.find(s => s.is_default);
+        if (defaultSig) picker.value = defaultSig.id;
+      }
+
+      // Load from URL params (contact, draft, schedule, card template)
+      if (params.get('contactId')) {
+        document.getElementById('contactPicker').value = params.get('contactId');
+        fillFromContact();
+      }
+      if (params.get('draftId')) {
+        await loadDraft(params.get('draftId'));
+      }
+      if (params.get('schedule') === 'true') {
+        document.getElementById('enableSchedule').checked = true;
+        toggleSchedule();
+      }
+      if (params.get('itemType') === 'card') {
+        setItemType('card');
+        if (params.get('cardOccasion')) {
+          document.getElementById('cardOccasion').value = params.get('cardOccasion');
+          await loadCardTemplates();
+        }
+      }
+      if (params.get('templateText')) {
+        document.getElementById('text').value = params.get('templateText');
+      }
+      if (params.get('letterStyle')) {
+        document.getElementById('style').value = params.get('letterStyle');
+      }
+    }
+
+    function setItemType(type) {
+      itemType = type;
+      document.getElementById('type-letter').className = type === 'letter' ? 'btn' : 'btn btn-secondary';
+      document.getElementById('type-card').className = type === 'card' ? 'btn' : 'btn btn-secondary';
+      document.getElementById('occasion-group').classList.toggle('hidden', type !== 'card');
+      document.getElementById('template-group').classList.toggle('hidden', type !== 'card');
+      document.getElementById('page-title').textContent = type === 'card' ? 'Send a Greeting Card' : 'Compose a Letter';
+      document.getElementById('submit-btn').textContent = document.getElementById('enableSchedule').checked
+        ? 'Schedule Send' : 'Send Order';
+      triggerAutoSave();
+    }
+
+    async function loadCardTemplates() {
+      const occasion = document.getElementById('cardOccasion').value;
+      if (!occasion) return;
+      const res = await apiFetch('/api/cards/templates?occasion=' + occasion);
+      if (!res) return;
+      cardTemplates = await res.json();
+      const sel = document.getElementById('cardTemplate');
+      sel.innerHTML = '<option value="">Write your own...</option>';
+      cardTemplates.forEach((t, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = t.name;
+        sel.appendChild(opt);
+      });
+      document.getElementById('template-group').classList.remove('hidden');
+    }
+
+    function applyTemplate() {
+      const idx = document.getElementById('cardTemplate').value;
+      if (idx === '') return;
+      const t = cardTemplates[parseInt(idx)];
+      if (t) {
+        document.getElementById('text').value = t.defaultText;
+        document.getElementById('style').value = t.style;
+        triggerAutoSave();
+      }
+    }
+
+    function fillFromContact() {
+      const id = parseInt(document.getElementById('contactPicker').value);
+      const c = contacts.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('recipientName').value = c.name;
+      document.getElementById('recipientAddress').value = c.address || '';
+      triggerAutoSave();
+    }
+
+    function applySignature() {
+      // Signature is appended at send time, just visual indicator
+    }
+
+    function toggleSchedule() {
+      const enabled = document.getElementById('enableSchedule').checked;
+      document.getElementById('schedule-fields').classList.toggle('hidden', !enabled);
+      document.getElementById('submit-btn').textContent = enabled ? 'Schedule Send' : 'Send Order';
+    }
+
+    // Auto-save draft every 5 seconds after changes
+    function triggerAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(saveDraft, 5000);
+    }
+
+    // Watch for changes
+    ['recipientName', 'recipientAddress', 'text', 'style', 'cardOccasion'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', triggerAutoSave);
+      el.addEventListener('change', triggerAutoSave);
+    });
+
+    async function saveDraft() {
+      const text = document.getElementById('text').value;
+      const recipientName = document.getElementById('recipientName').value;
+      if (!text && !recipientName) return; // Don't save empty drafts
+
+      const body = {
+        id: currentDraftId || undefined,
+        recipientName,
+        recipientAddress: document.getElementById('recipientAddress').value,
+        letterText: text,
+        letterStyle: document.getElementById('style').value,
+        itemType,
+        cardOccasion: itemType === 'card' ? document.getElementById('cardOccasion').value : null,
+        signatureId: document.getElementById('signaturePicker').value || null,
+        contactId: document.getElementById('contactPicker').value || null,
+      };
+
+      const res = await apiFetch('/api/drafts', { method: 'POST', body });
+      if (res && res.ok) {
+        const draft = await res.json();
+        currentDraftId = draft.id;
+        const statusEl = document.getElementById('draft-status');
+        statusEl.textContent = 'Draft saved at ' + new Date().toLocaleTimeString();
+        statusEl.classList.remove('hidden');
+      }
+    }
+
+    function saveDraftManual() {
+      saveDraft().then(() => {
+        const el = document.getElementById('success');
+        el.textContent = 'Draft saved!';
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 2000);
+      });
+    }
+
+    async function loadDraft(id) {
+      const res = await apiFetch('/api/drafts/' + id);
+      if (!res || !res.ok) return;
+      const d = await res.json();
+      currentDraftId = d.id;
+      document.getElementById('recipientName').value = d.recipient_name || '';
+      document.getElementById('recipientAddress').value = d.recipient_address || '';
+      document.getElementById('text').value = d.letter_text || '';
+      document.getElementById('style').value = d.letter_style || 'casual';
+      if (d.item_type === 'card') {
+        setItemType('card');
+        if (d.card_occasion) document.getElementById('cardOccasion').value = d.card_occasion;
+      }
+      if (d.contact_id) document.getElementById('contactPicker').value = d.contact_id;
+      if (d.signature_id) document.getElementById('signaturePicker').value = d.signature_id;
+      document.getElementById('draft-status').textContent = 'Editing draft #' + d.id;
+      document.getElementById('draft-status').classList.remove('hidden');
+    }
+
+    // Preview
     document.getElementById('preview-btn').addEventListener('click', async () => {
+      let text = document.getElementById('text').value;
+      // Append signature for preview
+      const sigId = document.getElementById('signaturePicker').value;
+      if (sigId) {
+        const sig = signatures.find(s => s.id === parseInt(sigId));
+        if (sig) text += '\n\n' + sig.body;
+      }
+
       const res = await apiFetch('/api/letters/generate', {
         method: 'POST',
         body: {
-          text: document.getElementById('text').value,
+          text,
           style: document.getElementById('style').value,
           recipientName: document.getElementById('recipientName').value,
           senderName: '',
@@ -100,7 +384,7 @@
       }
     }
 
-    // Submit order
+    // Submit order or schedule
     document.getElementById('compose-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errEl = document.getElementById('error');
@@ -108,13 +392,69 @@
       errEl.classList.add('hidden');
       successEl.classList.add('hidden');
 
+      let letterText = document.getElementById('text').value;
+      // Append signature
+      const sigId = document.getElementById('signaturePicker').value;
+      if (sigId) {
+        const sig = signatures.find(s => s.id === parseInt(sigId));
+        if (sig) letterText += '\n\n' + sig.body;
+      }
+
+      const isScheduled = document.getElementById('enableSchedule').checked;
+
+      if (isScheduled) {
+        const sendDate = document.getElementById('sendDate').value;
+        if (!sendDate) {
+          errEl.textContent = 'Please select a send date.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const res = await apiFetch('/api/scheduled', {
+          method: 'POST',
+          body: {
+            contactId: document.getElementById('contactPicker').value || null,
+            recipientName: document.getElementById('recipientName').value,
+            recipientAddress: document.getElementById('recipientAddress').value,
+            letterText,
+            letterStyle: document.getElementById('style').value,
+            itemType,
+            cardOccasion: itemType === 'card' ? document.getElementById('cardOccasion').value : null,
+            sendDate,
+            recurring: document.getElementById('recurring').value,
+          },
+        });
+
+        if (!res) return;
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.error;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        // Delete draft if exists
+        if (currentDraftId) {
+          apiFetch('/api/drafts/' + currentDraftId, { method: 'DELETE' }).catch(() => {});
+        }
+
+        successEl.textContent = `Scheduled! Your ${itemType} will be sent on ${new Date(sendDate).toLocaleDateString()}.`;
+        successEl.classList.remove('hidden');
+        document.getElementById('compose-form').reset();
+        currentDraftId = null;
+        return;
+      }
+
+      // Immediate send
       const res = await apiFetch('/api/orders', {
         method: 'POST',
         body: {
           recipientName: document.getElementById('recipientName').value,
           recipientAddress: document.getElementById('recipientAddress').value,
-          letterText: document.getElementById('text').value,
+          letterText,
           letterStyle: document.getElementById('style').value,
+          itemType,
+          cardOccasion: itemType === 'card' ? document.getElementById('cardOccasion').value : null,
         },
       });
 
@@ -127,10 +467,18 @@
         return;
       }
 
-      successEl.textContent = `Order #${data.id} created! Your letter is being processed.`;
+      // Delete draft if exists
+      if (currentDraftId) {
+        apiFetch('/api/drafts/' + currentDraftId, { method: 'DELETE' }).catch(() => {});
+      }
+
+      successEl.textContent = `Order #${data.id} created! Your ${itemType} is being processed.`;
       successEl.classList.remove('hidden');
       document.getElementById('compose-form').reset();
+      currentDraftId = null;
     });
+
+    init();
   </script>
 </body>
 </html>
