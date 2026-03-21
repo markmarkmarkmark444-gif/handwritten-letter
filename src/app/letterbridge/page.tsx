@@ -1,51 +1,13 @@
 import Link from "next/link";
 import { brands } from "@/lib/brands";
 import { greetingCards } from "@/lib/cards";
+import { letterbridgePlans } from "@/lib/plans";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PricingCard from "@/components/PricingCard";
 
 const brand = brands.letterbridge;
 const c = brand.colors;
-
-const plans = [
-  {
-    name: "Basic",
-    price: "$20",
-    period: "/mo",
-    letters: "Up to 4 letters",
-    features: [
-      "Handwritten on white stationery",
-      "Facility-compliant formatting",
-      "Mail tracking",
-      "1 greeting card per month",
-    ],
-  },
-  {
-    name: "Standard",
-    price: "$40",
-    period: "/mo",
-    letters: "Up to 10 letters",
-    features: [
-      "Everything in Basic",
-      "All greeting card occasions",
-      "Photo printing (where allowed)",
-      "Priority mailing",
-    ],
-    popular: true,
-  },
-  {
-    name: "Pay As You Go",
-    price: "$5",
-    period: "/letter",
-    letters: "No commitment",
-    features: [
-      "Single letter at a time",
-      "Facility-compliant formatting",
-      "Mail tracking",
-      "Greeting cards available",
-    ],
-  },
-];
 
 const steps = [
   {
@@ -124,7 +86,6 @@ export default function LetterBridgeHome() {
                   borderColor: c.primary + "30",
                   color: c.primary,
                 }}
-                onMouseEnter={undefined}
               >
                 <span>{card.emoji}</span>
                 {card.occasion}
@@ -191,62 +152,8 @@ export default function LetterBridgeHome() {
             Stay connected without breaking the bank.
           </p>
           <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {plans.map((plan) => (
-              <div
-                key={plan.name}
-                className="relative rounded-2xl border p-8"
-                style={{
-                  borderColor: plan.popular ? c.accent : c.primary + "20",
-                  backgroundColor: c.bg,
-                  boxShadow: plan.popular
-                    ? `0 0 0 2px ${c.accent}`
-                    : undefined,
-                }}
-              >
-                {plan.popular && (
-                  <span
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-4 py-1 text-xs font-bold text-white"
-                    style={{ backgroundColor: c.accent }}
-                  >
-                    Best Value
-                  </span>
-                )}
-                <h3 className="text-xl font-bold" style={{ color: c.primary }}>
-                  {plan.name}
-                </h3>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span
-                    className="text-4xl font-bold"
-                    style={{ color: c.primary }}
-                  >
-                    {plan.price}
-                  </span>
-                  <span style={{ color: c.textMuted }}>{plan.period}</span>
-                </div>
-                <p className="mt-2 text-sm" style={{ color: c.textMuted }}>
-                  {plan.letters}
-                </p>
-                <ul className="mt-6 space-y-3">
-                  {plan.features.map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-start gap-2 text-sm"
-                      style={{ color: c.text }}
-                    >
-                      <span style={{ color: c.accent }}>&#10003;</span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  className="mt-8 w-full rounded-lg py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                  style={{
-                    backgroundColor: plan.popular ? c.accent : c.primary,
-                  }}
-                >
-                  Get Started
-                </button>
-              </div>
+            {letterbridgePlans.map((plan) => (
+              <PricingCard key={plan.id} plan={plan} brand={brand} />
             ))}
           </div>
         </div>
