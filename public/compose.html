@@ -472,6 +472,13 @@
         apiFetch('/api/drafts/' + currentDraftId, { method: 'DELETE' }).catch(() => {});
       }
 
+      // If payment is required, redirect to checkout with the client secret
+      if (data.requiresPaymentConfirmation && data.paymentClientSecret) {
+        window.location.href = '/checkout.html?order=' + data.id +
+          '&client_secret=' + encodeURIComponent(data.paymentClientSecret);
+        return;
+      }
+
       successEl.textContent = `Order #${data.id} created! Your ${itemType} is being processed.`;
       successEl.classList.remove('hidden');
       document.getElementById('compose-form').reset();

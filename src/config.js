@@ -7,6 +7,7 @@ const config = {
   plausibleDomain: process.env.PLAUSIBLE_DOMAIN || '',  // e.g. 'inksent.com'
   stripe: {
     secretKey: process.env.STRIPE_SECRET_KEY || '',
+    publishableKey: process.env.STRIPE_PUBLISHABLE_KEY || '',
     webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
   },
   sendgrid: {

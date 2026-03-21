@@ -72,6 +72,13 @@
           });
 
           if (res && res.ok) {
+            const subResult = await res.json();
+            if (subResult.clientSecret) {
+              // Redirect to checkout for payment confirmation
+              window.location.href = '/checkout.html?tier=' + encodeURIComponent(tierId) +
+                '&client_secret=' + encodeURIComponent(subResult.clientSecret);
+              return;
+            }
             window.location.reload();
           } else {
             const data = res ? await res.json() : {};

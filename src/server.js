@@ -110,6 +110,7 @@ app.get('/health', async (req, res) => {
 app.get('/api/config/public', (req, res) => {
   res.json({
     plausibleDomain: config.plausibleDomain || '',
+    stripePublishableKey: config.stripe.publishableKey || '',
   });
 });
 
