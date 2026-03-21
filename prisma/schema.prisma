@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  brand     String   // "inksent" or "letterbridge"
+  stripeCustomerId String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  subscription Subscription?
+  orders       Order[]
+  letters      Letter[]
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id])
+  stripeSubscriptionId String   @unique
+  planId               String   // matches plan IDs from plans.ts
+  status               String   // active, canceled, past_due, etc.
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+}
+
+model Order {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  stripeSessionId   String?  @unique
+  brand             String
+  amount            Int      // in cents
+  status            String   @default("pending") // pending, paid, fulfilled, failed
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  letters Letter[]
+}
+
+model Letter {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  orderId       String?
+  order         Order?   @relation(fields: [orderId], references: [id])
+  brand         String
+  recipientName String
+  recipientAddr String
+  senderName    String
+  senderAddr    String?
+  message       String
+  cardType      String?  // greeting card occasion ID, null for plain letters
+  status        String   @default("draft") // draft, queued, printed, mailed, delivered
+  trackingId    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
