@@ -104,7 +104,18 @@
 </head>
 <body>
 
-<button class="print-btn no-print" onclick="window.print()">&#8659; Save as PDF</button>
+<div class="no-print" style="margin-bottom:30px;display:flex;gap:12px;flex-wrap:wrap;">
+  <button class="print-btn" onclick="window.print()">&#8659; Save as PDF</button>
+  <button class="print-btn" style="background:#333;" onclick="
+    var html = document.documentElement.outerHTML;
+    var blob = new Blob([html], {type: 'text/html'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Custody_Strategy_Barry_Aleo.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  ">&#8595; Download File</button>
+</div>
 
 <h1>Custody Strategy: A Game Theory Model</h1>
 <div class="subtitle">Prepared for Barry Aleo &nbsp;|&nbsp; Confidential Strategic Document &nbsp;|&nbsp; March 2026</div>
