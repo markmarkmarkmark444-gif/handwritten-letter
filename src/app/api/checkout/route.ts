@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
+import { getStripeServer } from "@/lib/stripe";
 import { getPlanById } from "@/lib/plans";
 
 export async function POST(req: NextRequest) {
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
         : `${origin}/#pricing`;
 
     if (plan.mode === "subscription") {
-      const session = await stripe.checkout.sessions.create({
+      const session = await getStripeServer().checkout.sessions.create({
         mode: "subscription",
         line_items: [
           {
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     // One-time payment (Pay As You Go)
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripeServer().checkout.sessions.create({
       mode: "payment",
       line_items: [
         {
