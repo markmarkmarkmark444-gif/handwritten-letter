@@ -3,189 +3,736 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InkSent — Handwritten Letters, Printed &amp; Mailed</title>
+  <title>InkSent — Handwritten Letters That Get Opened</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Landing-page-specific overrides */
-    .landing { font-family: 'Lato', sans-serif; padding: 0; }
-    .landing h1, .landing h2, .landing h3 { font-family: 'Playfair Display', Georgia, serif; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-    /* Header */
-    .landing-header {
+    :root {
+      --cream: #faf7f2;
+      --cream-dark: #f0ebe3;
+      --navy: #1b2a4a;
+      --navy-light: #2d4373;
+      --gold: #c8a96e;
+      --gold-light: #d4bc8b;
+      --text: #2d3436;
+      --text-muted: #6b7280;
+      --white: #ffffff;
+      --border: #e8e2d9;
+      --shadow: 0 4px 24px rgba(27,42,74,0.08);
+      --shadow-hover: 0 8px 40px rgba(27,42,74,0.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---- HEADER ---- */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1140px; margin: 0 auto;
       display: flex; justify-content: space-between; align-items: center;
-      max-width: 1100px; margin: 0 auto; padding: 20px 24px;
+      padding: 18px 24px;
     }
-    .landing-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1b2a4a; text-decoration: none; font-weight: 700; }
-    .landing-nav { display: flex; gap: 16px; align-items: center; }
-    .landing-nav a { color: #1b2a4a; text-decoration: none; font-size: 0.95rem; font-weight: 700; }
-    .landing-nav a:hover { color: #3d5a99; }
-
-    /* Hero */
-    .landing-hero {
-      text-align: center; padding: 60px 24px 48px;
-      background: linear-gradient(180deg, #faf7f2 0%, #f5f0eb 100%);
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--navy); text-decoration: none;
+      letter-spacing: -0.5px;
     }
-    .landing-hero h1 { font-size: 2.8rem; color: #1b2a4a; margin-bottom: 16px; line-height: 1.2; }
-    .landing-hero p { font-size: 1.15rem; color: #636e72; max-width: 600px; margin: 0 auto 32px; line-height: 1.6; }
-
-    /* Sections */
-    .landing-section { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
-    .section-header { text-align: center; margin-bottom: 48px; }
-    .section-header h2 { font-size: 2rem; color: #1b2a4a; margin-bottom: 12px; }
-    .section-header p { font-size: 1.05rem; color: #636e72; max-width: 560px; margin: 0 auto; }
-
-    .section-divider {
-      border: 0; height: 1px; max-width: 200px; margin: 0 auto;
-      background: linear-gradient(90deg, transparent, #c8b89a, transparent);
+    .nav { display: flex; gap: 32px; align-items: center; }
+    .nav a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500;
+      transition: color 0.2s;
     }
-
-    /* Benefits grid */
-    .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 48px; }
-    .benefit { text-align: center; }
-    .benefit-icon { font-size: 2.4rem; margin-bottom: 12px; }
-    .benefit h3 { font-size: 1.1rem; color: #1b2a4a; margin-bottom: 6px; }
-    .benefit p { font-size: 0.95rem; color: #636e72; line-height: 1.5; }
-
-    /* Tier cards */
-    .tier-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 36px; }
-    .tier-card-landing {
-      background: #fff; border-radius: 12px; padding: 32px 24px;
-      text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
-      border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s;
+    .nav a:hover { color: var(--navy); }
+    .btn-cta {
+      display: inline-block; padding: 10px 24px;
+      background: var(--navy); color: var(--white);
+      border-radius: 6px; text-decoration: none;
+      font-weight: 600; font-size: 0.9rem;
+      transition: background 0.2s, transform 0.15s;
+      border: none; cursor: pointer;
     }
-    .tier-card-landing:hover { border-color: #1b2a4a; transform: translateY(-2px); }
-    .tier-card-landing.featured { border-color: #c8b89a; }
-    .tier-card-landing h3 { font-size: 1.2rem; color: #1b2a4a; margin-bottom: 4px; }
-    .tier-card-landing .price { font-size: 2rem; font-weight: 700; color: #1b2a4a; margin: 12px 0 4px; }
-    .tier-card-landing .price span { font-size: 0.9rem; font-weight: 400; color: #636e72; }
-    .tier-card-landing .letters { font-size: 0.95rem; color: #636e72; margin-bottom: 20px; }
-    .tier-card-landing .btn-tier {
-      display: inline-block; padding: 10px 28px; border-radius: 6px; text-decoration: none;
-      font-weight: 700; font-size: 0.95rem; transition: background 0.2s;
+    .btn-cta:hover { background: var(--navy-light); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--navy);
+      border: 2px solid var(--navy);
     }
+    .btn-outline:hover { background: var(--navy); color: var(--white); }
+    .btn-gold { background: var(--gold); color: var(--white); }
+    .btn-gold:hover { background: var(--gold-light); }
+    .btn-large { padding: 16px 40px; font-size: 1.05rem; border-radius: 8px; }
 
-    /* Navy CTA */
-    .btn-navy { background: #1b2a4a; color: #fff; }
-    .btn-navy:hover { background: #2d4373; color: #fff; }
-    .btn-cream { background: #faf7f2; color: #1b2a4a; border: 2px solid #1b2a4a; }
-    .btn-cream:hover { background: #1b2a4a; color: #fff; }
-
-    /* CTA banner */
-    .cta-section {
-      text-align: center; padding: 56px 24px;
-      background: #1b2a4a; color: #faf7f2;
+    /* ---- HERO ---- */
+    .hero {
+      background: var(--cream);
+      padding: 80px 24px 60px;
+      text-align: center;
     }
-    .cta-section h2 { font-size: 1.8rem; color: #faf7f2; margin-bottom: 12px; }
-    .cta-section p { color: #c8b89a; margin-bottom: 28px; font-size: 1.05rem; }
-    .cta-section .btn-navy { background: #c8b89a; color: #1b2a4a; }
-    .cta-section .btn-navy:hover { background: #faf7f2; }
-
-    /* Footer */
-    .landing-footer {
-      text-align: center; padding: 32px 24px;
-      color: #636e72; font-size: 0.85rem; border-top: 1px solid #e0dcd6;
+    .hero-inner { max-width: 760px; margin: 0 auto; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem; font-weight: 700;
+      color: var(--navy); line-height: 1.15;
+      margin-bottom: 20px; letter-spacing: -1px;
+    }
+    .hero h1 em {
+      font-style: italic; color: var(--gold);
+    }
+    .hero p {
+      font-size: 1.15rem; color: var(--text-muted);
+      max-width: 540px; margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+    .hero-price {
+      display: inline-block; margin-top: 16px;
+      font-size: 0.9rem; color: var(--text-muted);
+      letter-spacing: 1.5px; text-transform: uppercase;
+      font-weight: 600;
     }
 
-    /* Responsive */
+    /* ---- HOOK ---- */
+    .hook {
+      padding: 72px 24px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .hook-inner { max-width: 680px; margin: 0 auto; }
+    .hook h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; color: var(--navy);
+      margin-bottom: 16px; font-weight: 600;
+      font-style: italic;
+    }
+    .hook p {
+      font-size: 1.05rem; color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* ---- LETTER SHOWCASE ---- */
+    .showcase {
+      padding: 80px 24px;
+      background: var(--white);
+    }
+    .showcase-inner {
+      max-width: 1140px; margin: 0 auto;
+    }
+    .showcase .section-label {
+      text-align: center; margin-bottom: 48px;
+    }
+    .section-label h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem; color: var(--navy);
+      margin-bottom: 12px; font-weight: 600;
+    }
+    .section-label p {
+      font-size: 1.05rem; color: var(--text-muted);
+      max-width: 520px; margin: 0 auto;
+    }
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .letter-card {
+      background: var(--cream);
+      border-radius: 4px;
+      padding: 40px 32px;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid var(--border);
+    }
+    .letter-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+    .letter-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    }
+    .letter-handwriting {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--navy);
+      line-height: 1.9;
+      min-height: 160px;
+    }
+    .letter-meta {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    /* ---- HOW IT WORKS ---- */
+    .how-it-works {
+      padding: 80px 24px;
+      background: var(--cream);
+    }
+    .how-inner { max-width: 960px; margin: 0 auto; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      margin-top: 48px;
+    }
+    .step { text-align: center; }
+    .step-number {
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .step h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .step p {
+      font-size: 0.95rem; color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ---- STATS BAR ---- */
+    .stats-bar {
+      padding: 48px 24px;
+      background: var(--navy);
+      color: var(--white);
+    }
+    .stats-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; justify-content: space-around;
+      text-align: center;
+    }
+    .stat-item h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem; font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .stat-item p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.7);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 500;
+    }
+
+    /* ---- PRICING ---- */
+    .pricing {
+      padding: 80px 24px;
+      background: var(--white);
+    }
+    .pricing-inner { max-width: 1040px; margin: 0 auto; }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+    .price-card {
+      background: var(--white);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      text-align: center;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .price-card:hover {
+      border-color: var(--navy);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+    .price-card.featured {
+      border-color: var(--gold);
+      background: var(--cream);
+      position: relative;
+    }
+    .price-card.featured::after {
+      content: 'POPULAR';
+      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      background: var(--gold); color: var(--white);
+      font-size: 0.7rem; font-weight: 700;
+      padding: 3px 14px; border-radius: 20px;
+      letter-spacing: 1px;
+    }
+    .price-card .quantity {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+    .price-card .quantity-label {
+      font-size: 0.8rem; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 1px;
+      margin-bottom: 16px; font-weight: 500;
+    }
+    .price-card .total {
+      font-size: 1.8rem; font-weight: 700;
+      color: var(--navy); margin-bottom: 2px;
+    }
+    .price-card .per-note {
+      font-size: 0.85rem; color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .price-card .btn-cta {
+      width: 100%; padding: 10px 16px;
+      font-size: 0.85rem;
+    }
+    .pricing-note {
+      text-align: center; margin-top: 32px;
+      font-size: 0.95rem; color: var(--text-muted);
+    }
+    .pricing-note strong { color: var(--navy); }
+
+    /* ---- TESTIMONIALS ---- */
+    .testimonials {
+      padding: 80px 24px;
+      background: var(--cream);
+    }
+    .testimonials-inner { max-width: 1040px; margin: 0 auto; }
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      margin-top: 48px;
+    }
+    .testimonial {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 36px 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .testimonial::before {
+      content: '\201C';
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      color: var(--gold);
+      position: absolute;
+      top: 12px; left: 24px;
+      line-height: 1;
+    }
+    .testimonial p {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.7;
+      margin-top: 24px;
+      font-style: italic;
+    }
+    .testimonial-author {
+      margin-top: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .testimonial-author span {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* ---- FAQ ---- */
+    .faq {
+      padding: 80px 24px;
+      background: var(--white);
+    }
+    .faq-inner { max-width: 720px; margin: 0 auto; }
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .faq-question {
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer;
+      font-weight: 600; font-size: 1.05rem;
+      color: var(--navy);
+      background: none; border: none; width: 100%;
+      text-align: left; font-family: inherit;
+      padding: 0;
+    }
+    .faq-question::after {
+      content: '+';
+      font-size: 1.4rem; font-weight: 300;
+      color: var(--gold);
+      transition: transform 0.3s;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+    .faq-item.open .faq-question::after {
+      transform: rotate(45deg);
+    }
+    .faq-answer {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+    .faq-item.open .faq-answer {
+      max-height: 300px;
+      padding-top: 12px;
+    }
+    .faq-answer p {
+      font-size: 0.95rem; color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ---- FINAL CTA ---- */
+    .final-cta {
+      padding: 80px 24px;
+      background: var(--navy);
+      text-align: center;
+    }
+    .final-cta h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem; color: var(--white);
+      margin-bottom: 16px;
+    }
+    .final-cta p {
+      font-size: 1.05rem; color: rgba(255,255,255,0.65);
+      margin-bottom: 36px;
+      max-width: 480px; margin-left: auto; margin-right: auto;
+    }
+
+    /* ---- FOOTER ---- */
+    .footer {
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+    .footer-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700; color: var(--navy);
+      font-size: 1.1rem;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      color: var(--text-muted); text-decoration: none;
+      font-size: 0.85rem; font-weight: 500;
+    }
+    .footer-links a:hover { color: var(--navy); }
+    .footer-copy {
+      font-size: 0.8rem; color: var(--text-muted);
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 900px) {
+      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 768px) {
-      .landing-hero h1 { font-size: 2rem; }
-      .benefits { grid-template-columns: 1fr; gap: 24px; }
-      .tier-cards { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.2rem; }
+      .letter-grid { grid-template-columns: 1fr; gap: 20px; }
+      .steps { grid-template-columns: 1fr; gap: 32px; }
+      .stats-inner { flex-direction: column; gap: 24px; }
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .testimonial-grid { grid-template-columns: 1fr; }
+      .nav { gap: 16px; }
+      .nav .nav-link { display: none; }
+      .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+    @media (max-width: 480px) {
+      .hero { padding: 48px 20px 40px; }
+      .hero h1 { font-size: 1.8rem; }
+      .pricing-grid { grid-template-columns: 1fr; max-width: 320px; margin-left: auto; margin-right: auto; }
+      .price-card.featured::after { top: -11px; }
     }
   </style>
 </head>
-<body class="landing">
+<body>
 
   <!-- Header -->
-  <header>
-    <div class="landing-header">
-      <a href="/" class="landing-logo">InkSent</a>
-      <nav class="landing-nav" id="nav">
+  <header class="header">
+    <div class="header-inner">
+      <a href="/" class="logo">InkSent</a>
+      <nav class="nav" id="nav">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#pricing" class="nav-link">Pricing</a>
+        <a href="#faq" class="nav-link">FAQ</a>
         <a href="/login">Login</a>
-        <a href="/signup" class="btn btn-navy" style="padding:8px 20px;border-radius:6px;">Get Started</a>
+        <a href="/signup?service=premium" class="btn-cta">Send Notes</a>
       </nav>
     </div>
   </header>
 
   <!-- Hero -->
-  <section class="landing-hero">
-    <h1>Real Handwritten Letters,<br>Printed &amp; Mailed For You</h1>
-    <p>InkSent turns your digital messages into beautiful, authentic handwritten letters — printed on premium paper and delivered by mail. No stamps, no trips to the post office.</p>
-    <a href="/signup?service=premium" class="btn btn-navy" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Start Sending Letters</a>
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Drive more business with <em>handwritten notes</em></h1>
+      <p>InkSent turns your words into real handwritten letters — penned on premium paper and mailed for you. Stand out from the inbox.</p>
+      <a href="/signup?service=premium" class="btn-cta btn-large">Start Sending Today</a>
+      <div class="hero-price">Notes as low as $3.95 &middot; Major discounts on large orders</div>
+    </div>
   </section>
 
-  <hr class="section-divider" style="margin-top:0;">
-
-  <!-- Premium Business Section -->
-  <section class="landing-section">
-    <div class="section-header">
-      <h2>Premium Business Letters</h2>
-      <p>Stand out from the inbox. Handwritten letters close deals, build loyalty, and leave a lasting impression.</p>
+  <!-- Hook -->
+  <section class="hook">
+    <div class="hook-inner">
+      <h2>Have you ever thrown away a handwritten envelope?</h2>
+      <p>Neither has anyone else. In a world of digital noise, a handwritten note cuts through instantly. Our notes are 100% written with real pens on quality cardstock — not printed fonts pretending to be handwriting. Each one is unique, personal, and impossible to ignore.</p>
     </div>
-
-    <div class="benefits">
-      <div class="benefit">
-        <div class="benefit-icon">&#9998;</div>
-        <h3>Multiple Handwriting Styles</h3>
-        <p>Choose from casual, formal, or playful styles — each with natural variation so every letter looks authentically hand-penned.</p>
-      </div>
-      <div class="benefit">
-        <div class="benefit-icon">&#9993;</div>
-        <h3>Printed &amp; Mailed Automatically</h3>
-        <p>We print on heavyweight paper and mail via USPS. You compose online, we handle everything else.</p>
-      </div>
-      <div class="benefit">
-        <div class="benefit-icon">&#128200;</div>
-        <h3>Scale Your Outreach</h3>
-        <p>Send 50 to 500 letters a month. Perfect for real estate agents, financial advisors, and client-facing teams.</p>
-      </div>
-    </div>
-
-    <div class="tier-cards">
-      <div class="tier-card-landing">
-        <h3>Starter</h3>
-        <div class="price">$99<span>/mo</span></div>
-        <div class="letters">50 letters included</div>
-        <a href="/signup?service=premium" class="btn-tier btn-cream">Choose Starter</a>
-      </div>
-      <div class="tier-card-landing featured">
-        <h3>Growth</h3>
-        <div class="price">$249<span>/mo</span></div>
-        <div class="letters">200 letters included</div>
-        <a href="/signup?service=premium" class="btn-tier btn-navy">Choose Growth</a>
-      </div>
-      <div class="tier-card-landing">
-        <h3>Pro</h3>
-        <div class="price">$499<span>/mo</span></div>
-        <div class="letters">500 letters included</div>
-        <a href="/signup?service=premium" class="btn-tier btn-cream">Choose Pro</a>
-      </div>
-    </div>
-    <p class="text-center" style="color:#636e72;font-size:0.9rem;">No subscription? Send individual letters for $5 each.</p>
   </section>
 
-  <!-- CTA -->
-  <section class="cta-section">
-    <h2>Ready to Send Your First Letter?</h2>
-    <p>Sign up in 60 seconds. No credit card required to start composing.</p>
-    <a href="/signup" class="btn-tier btn-navy" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Create Your Account</a>
+  <!-- Letter Showcase -->
+  <section class="showcase">
+    <div class="showcase-inner">
+      <div class="section-label">
+        <h2>Real Notes, Real Pens</h2>
+        <p>Every note is handwritten with natural variation. No two are exactly alike.</p>
+      </div>
+      <div class="letter-grid">
+        <div class="letter-card">
+          <div class="letter-handwriting">Dear Sarah,<br><br>Thank you for choosing us for your recent project. Working with your team was an absolute pleasure. We look forward to many more collaborations ahead.<br><br>Warmly,<br>Michael</div>
+          <div class="letter-meta">Business Thank You</div>
+        </div>
+        <div class="letter-card">
+          <div class="letter-handwriting">Hi James,<br><br>Just wanted to drop a note to say congratulations on the new home! Wishing you and the family all the best in this exciting new chapter.<br><br>All the best,<br>Amanda</div>
+          <div class="letter-meta">Real Estate Follow-Up</div>
+        </div>
+        <div class="letter-card">
+          <div class="letter-handwriting">Dear Mr. & Mrs. Chen,<br><br>It was wonderful meeting you at the open house last weekend. I'd love to discuss how we can help with your financial planning goals.<br><br>Regards,<br>David</div>
+          <div class="letter-meta">Financial Advisor Outreach</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works" id="how-it-works">
+    <div class="how-inner">
+      <div class="section-label">
+        <h2>How It Works</h2>
+        <p>From your screen to their mailbox in three simple steps.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Select a Style</h3>
+          <p>Choose from our collection of handwriting styles and premium stationery. Or upload your own custom card design.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>You Type It. We Write It.</h3>
+          <p>Compose your message online. Our team handwrites every single note with real pens — 100% authentic, every time.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Sit Back and Relax</h3>
+          <p>We print the envelope, stamp it, and mail it via USPS. Your notes arrive in 3-5 business days.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <h3>99%</h3>
+        <p>Open Rate</p>
+      </div>
+      <div class="stat-item">
+        <h3>10x</h3>
+        <p>More Responses Than Email</p>
+      </div>
+      <div class="stat-item">
+        <h3>50K+</h3>
+        <p>Notes Sent</p>
+      </div>
+      <div class="stat-item">
+        <h3>3-5</h3>
+        <p>Day Delivery</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing" id="pricing">
+    <div class="pricing-inner">
+      <div class="section-label">
+        <h2>Simple, Transparent Pricing</h2>
+        <p>No subscriptions required. Just pick your quantity and send.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div class="quantity">5</div>
+          <div class="quantity-label">Notes</div>
+          <div class="total">$30</div>
+          <div class="per-note">$6.00 per note</div>
+          <a href="/signup?service=premium" class="btn-cta">Send Today</a>
+        </div>
+        <div class="price-card">
+          <div class="quantity">10</div>
+          <div class="quantity-label">Notes</div>
+          <div class="total">$55</div>
+          <div class="per-note">$5.50 per note</div>
+          <a href="/signup?service=premium" class="btn-cta">Send Today</a>
+        </div>
+        <div class="price-card featured">
+          <div class="quantity">50</div>
+          <div class="quantity-label">Notes</div>
+          <div class="total">$250</div>
+          <div class="per-note">$5.00 per note</div>
+          <a href="/signup?service=premium" class="btn-cta btn-gold">Send Today</a>
+        </div>
+        <div class="price-card">
+          <div class="quantity">100</div>
+          <div class="quantity-label">Notes</div>
+          <div class="total">$475</div>
+          <div class="per-note">$4.75 per note</div>
+          <a href="/signup?service=premium" class="btn-cta">Send Today</a>
+        </div>
+        <div class="price-card">
+          <div class="quantity">2000+</div>
+          <div class="quantity-label">Bulk</div>
+          <div class="total">$3.95</div>
+          <div class="per-note">per note</div>
+          <a href="/signup?service=premium" class="btn-cta">Contact Us</a>
+        </div>
+      </div>
+      <p class="pricing-note">All prices include handwriting, cardstock, envelope, and <strong>USPS postage</strong>. No hidden fees.</p>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <div class="testimonials-inner">
+      <div class="section-label">
+        <h2>What Our Clients Say</h2>
+      </div>
+      <div class="testimonial-grid">
+        <div class="testimonial">
+          <p>We started sending handwritten notes to every new client. Within three months, our referral rate doubled. InkSent made it effortless.</p>
+          <div class="testimonial-author">Sarah M. <span>— Real Estate Agent</span></div>
+        </div>
+        <div class="testimonial">
+          <p>I manage outreach for 200+ financial advisors. InkSent lets us send personal, handwritten notes at scale without losing the human touch.</p>
+          <div class="testimonial-author">James T. <span>— Marketing Director</span></div>
+        </div>
+        <div class="testimonial">
+          <p>My clients keep telling me how much they loved receiving a real letter. It's the simplest thing I do that gets the biggest reaction.</p>
+          <div class="testimonial-author">Rachel K. <span>— Insurance Broker</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq" id="faq">
+    <div class="faq-inner">
+      <div class="section-label">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-question">Are the notes really handwritten?</button>
+          <div class="faq-answer"><p>Yes — every single note is written with a real pen on premium cardstock. We never use printed fonts disguised as handwriting. Each note has natural variation, just like a letter you'd write yourself.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">How long does delivery take?</button>
+          <div class="faq-answer"><p>Most notes are handwritten within 1-2 business days and arrive via USPS First Class Mail in 3-5 business days after that.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Can I use my own stationery or card design?</button>
+          <div class="faq-answer"><p>Absolutely. Upload your own card design or branded stationery through your dashboard, and we'll write on that. Custom stationery is available for an additional fee.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Is there a word limit per note?</button>
+          <div class="faq-answer"><p>Standard notes accommodate up to 150 words, which is the sweet spot for a personal, impactful message. Need more space? Contact us for longer letter options.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Can you send notes internationally?</button>
+          <div class="faq-answer"><p>Currently we ship within the United States via USPS. International shipping is coming soon — contact us for special arrangements.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Do you offer bulk or enterprise pricing?</button>
+          <div class="faq-answer"><p>Yes! Orders of 2,000+ notes qualify for our best rate of $3.95 per note. For custom enterprise solutions, email us for a quote.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">Can I choose male or female handwriting?</button>
+          <div class="faq-answer"><p>Yes. We offer multiple handwriting styles and you can select the style that best matches the tone of your message — from elegant and formal to casual and friendly.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question">How do I know the quality is consistent?</button>
+          <div class="faq-answer"><p>Every note goes through a quality check before it's sealed and mailed. We maintain strict standards so every recipient gets a beautiful, legible handwritten note.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="final-cta">
+    <h2>Ready to make an impression?</h2>
+    <p>Sign up in 60 seconds. No credit card required to get started.</p>
+    <a href="/signup?service=premium" class="btn-cta btn-gold btn-large">Start Sending Today</a>
   </section>
 
   <!-- Footer -->
-  <footer class="landing-footer">
-    <p>&copy; 2026 InkSent. Handwritten letters, delivered.</p>
-    <p style="margin-top:12px;font-size:0.8rem;color:#a0a0a0;">Sending mail to a loved one inside? <a href="/letterbridge" style="color:#a0a0a0;text-decoration:underline;">Visit LetterBridge</a></p>
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">InkSent</div>
+      <div class="footer-links">
+        <a href="/letterbridge">LetterBridge</a>
+        <a href="/lettersforheroes">LettersForHeroes</a>
+        <a href="mailto:hello@inksent.com">Contact</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-copy">&copy; 2026 InkSent. Handwritten letters, delivered.</div>
+    </div>
   </footer>
 
   <script src="/js/auth.js"></script>
   <script src="/js/analytics.js"></script>
   <script>
-    // If logged in, update nav to show dashboard links
-    if (isLoggedIn()) {
-      renderNav();
-    }
+    // Auth nav update
+    if (typeof isLoggedIn === 'function' && isLoggedIn()) { renderNav(); }
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-question').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var item = this.parentElement;
+        var isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item.open').forEach(function(el) { el.classList.remove('open'); });
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        var target = document.querySelector(this.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      });
+    });
   </script>
 </body>
 </html>
