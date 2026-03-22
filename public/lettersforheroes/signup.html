@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - LettersForHeroes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Lato', sans-serif; background: #faf8f4; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; color: #1b2a4a; }
+    .lfh-brand { text-align: center; margin-bottom: 8px; }
+    .lfh-brand a { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1b2a4a; text-decoration: none; font-weight: 700; }
+    .lfh-brand a span { color: #c5a44e; }
+    .btn { background: #1b2a4a; }
+    .btn:hover { background: #2d4373; }
+  </style>
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container container-sm">
+    <div class="lfh-brand"><a href="/lettersforheroes">Letters<span>ForHeroes</span></a></div>
+    <h1 class="text-center">Create Account</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <form id="signup-form">
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" required placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required minlength="8" placeholder="Minimum 8 characters">
+      </div>
+      <input type="hidden" id="serviceType" value="soldier">
+      <button type="submit" class="btn btn-full">Create Account</button>
+    </form>
+    <p class="text-center mt-16">Already have an account? <a href="/lettersforheroes/login" style="color:#c5a44e;">Login</a></p>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (isLoggedIn()) window.location.href = '/dashboard';
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('error');
+      errEl.classList.add('hidden');
+
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: document.getElementById('fullName').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          companyName: '',
+          serviceType: 'soldier',
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      setAuth(data.token, data.user);
+      window.location.href = '/lettersforheroes/onboarding';
+    });
+  </script>
+</body>
+</html>

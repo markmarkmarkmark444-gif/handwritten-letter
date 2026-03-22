@@ -21,7 +21,7 @@ router.post('/signup', async (req, res) => {
       return res.status(400).json({ error: 'Password must be at least 8 characters' });
     }
 
-    if (!['premium', 'inmate'].includes(serviceType)) {
+    if (!['premium', 'inmate', 'soldier'].includes(serviceType)) {
       return res.status(400).json({ error: 'Service type must be "premium" or "inmate"' });
     }
 

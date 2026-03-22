@@ -149,6 +149,17 @@ for (const page of lbPages) {
   });
 }
 
+// LettersForHeroes pages
+const lfhPages = ['signup', 'login', 'compose', 'onboarding'];
+app.get('/lettersforheroes', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'lettersforheroes', 'index.html'));
+});
+for (const page of lfhPages) {
+  app.get(`/lettersforheroes/${page}`, (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'lettersforheroes', `${page}.html`));
+  });
+}
+
 // Sentry error handler (must be before global error handler)
 if (process.env.SENTRY_DSN) {
   Sentry.setupExpressErrorHandler(app);

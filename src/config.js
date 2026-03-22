@@ -39,6 +39,11 @@ const config = {
       standard: { id: 'inmate_standard', name: 'Standard', price: 4000, letters: 15, interval: 'month' },
       payg: { id: 'inmate_payg', name: 'Pay-as-you-go', pricePerLetter: 500 },
     },
+    soldier: {
+      basic: { id: 'soldier_basic', name: 'Care Package', price: 999, letters: 5, interval: 'month' },
+      standard: { id: 'soldier_standard', name: 'Platoon', price: 1999, letters: 15, interval: 'month' },
+      payg: { id: 'soldier_payg', name: 'Pay-as-you-go', pricePerLetter: 250 },
+    },
   },
 };
 

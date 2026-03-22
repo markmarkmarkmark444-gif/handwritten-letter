@@ -5,6 +5,7 @@ function getTierConfig(tierId) {
   const allTiers = {
     ...config.subscriptionTiers.premium,
     ...config.subscriptionTiers.inmate,
+    ...config.subscriptionTiers.soldier,
   };
 
   for (const [, tier] of Object.entries(allTiers)) {

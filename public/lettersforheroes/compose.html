@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compose Letter - LettersForHeroes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Lato', sans-serif; background: #faf8f4; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; color: #1b2a4a; }
+    .lfh-brand { text-align: center; margin-bottom: 8px; }
+    .lfh-brand a { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #1b2a4a; text-decoration: none; font-weight: 700; }
+    .lfh-brand a span { color: #c5a44e; }
+    .btn { background: #1b2a4a; }
+    .btn:hover { background: #2d4373; }
+    .compose-tip {
+      background: #f5ecd3; border-left: 4px solid #c5a44e; padding: 12px 16px;
+      margin-bottom: 24px; font-size: 0.9rem; color: #1b2a4a; border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <div class="lfh-brand"><a href="/lettersforheroes">Letters<span>ForHeroes</span></a></div>
+    <h1 class="text-center">Write a Letter to a Soldier</h1>
+
+    <div class="compose-tip">
+      <strong>APO/FPO/DPO addresses welcome.</strong> We mail to all US military addresses domestically and overseas.
+    </div>
+
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <form id="compose-form">
+      <div class="form-group">
+        <label for="recipientName">Recipient Name</label>
+        <input type="text" id="recipientName" required placeholder="e.g. PFC John Smith">
+      </div>
+      <div class="form-group">
+        <label for="recipientAddress">Mailing Address</label>
+        <textarea id="recipientAddress" rows="3" required placeholder="Include APO/FPO/DPO if applicable"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="letterStyle">Handwriting Style</label>
+        <select id="letterStyle">
+          <option value="casual">Casual</option>
+          <option value="formal">Formal</option>
+          <option value="playful">Playful</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="letterText">Your Letter</label>
+        <textarea id="letterText" rows="10" required placeholder="Write your heartfelt message here..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-full">Send Letter ($2.50)</button>
+    </form>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!isLoggedIn()) window.location.href = '/lettersforheroes/login';
+
+    document.getElementById('compose-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('error');
+      const successEl = document.getElementById('success');
+      errEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({
+          recipientName: document.getElementById('recipientName').value,
+          recipientAddress: document.getElementById('recipientAddress').value,
+          letterText: document.getElementById('letterText').value,
+          letterStyle: document.getElementById('letterStyle').value,
+          serviceType: 'soldier',
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error || 'Failed to create order';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      successEl.textContent = 'Letter sent! Your handwritten letter is on its way.';
+      successEl.classList.remove('hidden');
+      document.getElementById('compose-form').reset();
+    });
+  </script>
+</body>
+</html>

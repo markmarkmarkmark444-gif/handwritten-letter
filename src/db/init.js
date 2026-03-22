@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash VARCHAR(255) NOT NULL,
   full_name VARCHAR(255) NOT NULL,
   company_name VARCHAR(255),
-  service_type VARCHAR(20) NOT NULL DEFAULT 'premium' CHECK (service_type IN ('premium', 'inmate')),
+  service_type VARCHAR(20) NOT NULL DEFAULT 'premium' CHECK (service_type IN ('premium', 'inmate', 'soldier')),
   role VARCHAR(20) NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
   stripe_customer_id VARCHAR(255),
   created_at TIMESTAMP DEFAULT NOW(),
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 CREATE TABLE IF NOT EXISTS orders (
   id SERIAL PRIMARY KEY,
   user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  service_type VARCHAR(20) NOT NULL CHECK (service_type IN ('premium', 'inmate')),
+  service_type VARCHAR(20) NOT NULL CHECK (service_type IN ('premium', 'inmate', 'soldier')),
   item_type VARCHAR(20) NOT NULL DEFAULT 'letter' CHECK (item_type IN ('letter', 'card')),
   card_occasion VARCHAR(50),
   recipient_name VARCHAR(255) NOT NULL,
