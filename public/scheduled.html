@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheduled Sends - InkSent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Scheduled Sends</h1>
+    <p class="text-muted mb-24">Schedule letters and cards to be sent on specific dates. Set recurring yearly sends for birthdays and anniversaries.</p>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <div style="display:flex; gap:12px; margin-bottom:20px;">
+      <button class="btn" onclick="window.location.href='/compose?schedule=true'">Schedule New Letter</button>
+      <select id="status-filter" onchange="loadScheduled()" style="width:auto;padding:10px;">
+        <option value="scheduled">Upcoming</option>
+        <option value="sent">Sent</option>
+        <option value="canceled">Canceled</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Recipient</th>
+            <th>Send Date</th>
+            <th>Recurring</th>
+            <th>Type</th>
+            <th>Preview</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="scheduled-body"></tbody>
+      </table>
+    </div>
+    <p id="empty-msg" class="text-muted text-center mt-16 hidden">No scheduled sends. Create one from the Compose page.</p>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    async function loadScheduled() {
+      const status = document.getElementById('status-filter').value;
+      const res = await apiFetch('/api/scheduled?status=' + status);
+      if (!res) return;
+      const items = await res.json();
+      const body = document.getElementById('scheduled-body');
+      document.getElementById('empty-msg').classList.toggle('hidden', items.length > 0);
+
+      body.innerHTML = items.map(s => {
+        const date = new Date(s.send_date).toLocaleDateString();
+        const preview = (s.letter_text || '').slice(0, 60);
+        const badgeClass = s.status === 'scheduled' ? 'badge-pending' : s.status === 'sent' ? 'badge-active' : 'badge-canceled';
+        return `<tr>
+          <td><strong>${esc(s.recipient_name)}</strong>${s.contact_name ? '<br><span class="text-muted">' + esc(s.contact_name) + '</span>' : ''}</td>
+          <td>${date}</td>
+          <td>${s.recurring === 'yearly' ? '<span class="badge badge-shipped">Yearly</span>' : 'One-time'}</td>
+          <td>${s.item_type === 'card' ? 'Card' : 'Letter'}${s.card_occasion ? ' (' + esc(s.card_occasion.replace(/_/g, ' ')) + ')' : ''}</td>
+          <td class="text-muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;">${esc(preview)}...</td>
+          <td><span class="badge ${badgeClass}">${esc(s.status)}</span></td>
+          <td>
+            ${s.status === 'scheduled' ? '<button class="btn btn-danger" style="padding:4px 10px;font-size:0.8rem;" onclick="cancelScheduled(' + s.id + ')">Cancel</button>' : '—'}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function cancelScheduled(id) {
+      if (!confirm('Cancel this scheduled send?')) return;
+      const res = await apiFetch('/api/scheduled/' + id, { method: 'DELETE' });
+      if (res && res.ok) {
+        const el = document.getElementById('success');
+        el.textContent = 'Scheduled send canceled.';
+        el.classList.remove('hidden');
+        setTimeout(() => el.classList.add('hidden'), 3000);
+        loadScheduled();
+      }
+    }
+
+    loadScheduled();
+  </script>
+</body>
+</html>

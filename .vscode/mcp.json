@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "inksent": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"],
+      "env": {
+        "INKSENT_API_URL": "http://localhost:3000"
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - LetterBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Lato', sans-serif; background: #fdfaf6; }
+    h1 { font-family: 'Playfair Display', Georgia, serif; color: #264653; }
+    .lb-brand { text-align: center; margin-bottom: 8px; }
+    .lb-brand a { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #2a9d8f; text-decoration: none; font-weight: 700; }
+    .btn { background: #2a9d8f; }
+    .btn:hover { background: #21867a; }
+  </style>
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container container-sm">
+    <div class="lb-brand"><a href="/letterbridge">LetterBridge</a></div>
+    <h1 class="text-center">Login</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="Your password">
+      </div>
+      <button type="submit" class="btn btn-full">Login</button>
+    </form>
+    <p class="text-center mt-16"><a href="/forgot-password" style="color:#2a9d8f;">Forgot password?</a></p>
+    <p class="text-center mt-8">Don't have an account? <a href="/letterbridge/signup" style="color:#2a9d8f;">Sign up</a></p>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (isLoggedIn()) window.location.href = '/dashboard';
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('error');
+      errEl.classList.add('hidden');
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      setAuth(data.token, data.user);
+      window.location.href = '/dashboard';
+    });
+  </script>
+</body>
+</html>

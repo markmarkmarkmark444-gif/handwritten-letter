@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Handwritten Letter</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Admin Dashboard</h1>
+
+    <div class="dashboard-grid" id="stats">Loading stats...</div>
+
+    <h2 class="mt-24">All Orders</h2>
+    <div id="orders-list">Loading...</div>
+
+    <h2 class="mt-24">Users</h2>
+    <div id="users-list">Loading...</div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth() || !requireAdmin()) throw new Error('auth');
+
+    (async () => {
+      // Load stats
+      const statsRes = await apiFetch('/api/admin/stats');
+      const stats = statsRes ? await statsRes.json() : {};
+      document.getElementById('stats').innerHTML = `
+        <div class="card stat-card">
+          <h3>Total Revenue</h3>
+          <p class="stat-number">${esc(stats.totalRevenue) || '$0.00'}</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Total Orders</h3>
+          <p class="stat-number">${parseInt(stats.totalOrders) || 0}</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Customers</h3>
+          <p class="stat-number">${parseInt(stats.uniqueCustomers) || 0}</p>
+        </div>
+        <div class="card stat-card">
+          <h3>Users</h3>
+          <p class="stat-number">${parseInt(stats.totalUsers) || 0}</p>
+        </div>`;
+
+      // Load orders
+      const ordersRes = await apiFetch('/api/admin/orders');
+      const orders = ordersRes ? await ordersRes.json() : [];
+      document.getElementById('orders-list').innerHTML = orders.length === 0
+        ? '<p class="text-muted">No orders yet.</p>'
+        : `<table class="table">
+          <thead><tr><th>ID</th><th>Customer</th><th>Recipient</th><th>Type</th><th>Status</th><th>Price</th><th>Date</th><th>Action</th></tr></thead>
+          <tbody>${orders.map(o => `
+            <tr>
+              <td>#${parseInt(o.id)}</td>
+              <td>${esc(o.full_name)} (${esc(o.email)})</td>
+              <td>${esc(o.recipient_name)}</td>
+              <td>${esc(o.service_type)}</td>
+              <td><span class="badge badge-${esc(o.status)}">${esc(o.status)}</span></td>
+              <td>${o.price_cents ? '$' + (o.price_cents / 100).toFixed(2) : 'Included'}</td>
+              <td>${new Date(o.created_at).toLocaleDateString()}</td>
+              <td>
+                <select class="status-select" data-id="${parseInt(o.id)}">
+                  <option value="">Update...</option>
+                  <option value="processing">Processing</option>
+                  <option value="printed">Printed</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="canceled">Canceled</option>
+                </select>
+              </td>
+            </tr>`).join('')}
+          </tbody></table>`;
+
+      document.querySelectorAll('.status-select').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          if (!sel.value) return;
+          const trackingNumber = sel.value === 'shipped' ? prompt('Enter tracking number (optional):') : null;
+          const res = await apiFetch('/api/admin/orders/' + sel.dataset.id + '/status', {
+            method: 'PUT',
+            body: { status: sel.value, trackingNumber },
+          });
+          if (res && res.ok) window.location.reload();
+          else alert('Failed to update status');
+        });
+      });
+
+      // Load users
+      const usersRes = await apiFetch('/api/admin/users');
+      const users = usersRes ? await usersRes.json() : [];
+      document.getElementById('users-list').innerHTML = users.length === 0
+        ? '<p class="text-muted">No users.</p>'
+        : `<table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Company</th><th>Service</th><th>Role</th><th>Joined</th></tr></thead>
+          <tbody>${users.map(u => `
+            <tr>
+              <td>${parseInt(u.id)}</td>
+              <td>${esc(u.full_name)}</td>
+              <td>${esc(u.email)}</td>
+              <td>${esc(u.company_name) || '-'}</td>
+              <td>${esc(u.service_type)}</td>
+              <td>${esc(u.role)}</td>
+              <td>${new Date(u.created_at).toLocaleDateString()}</td>
+            </tr>`).join('')}
+          </tbody></table>`;
+    })();
+  </script>
+</body>
+</html>

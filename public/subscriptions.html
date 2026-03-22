@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscriptions - Handwritten Letter</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Subscription Plans</h1>
+
+    <div id="current-sub" class="mb-24"></div>
+    <div id="tiers" class="tier-grid"></div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    const user = getUser();
+
+    (async () => {
+      // Load current subscription
+      const subRes = await apiFetch('/api/subscriptions/current');
+      const subData = subRes ? await subRes.json() : {};
+      const currentSubEl = document.getElementById('current-sub');
+
+      if (subData.subscription) {
+        const s = subData.subscription;
+        currentSubEl.innerHTML = `
+          <div class="card">
+            <h3>Current Plan: ${esc(subData.tier?.name || s.tier_id)}</h3>
+            <p>Status: <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span></p>
+            <p>Letters remaining: ${parseInt(s.letters_remaining)} | Used: ${parseInt(s.letters_used)}</p>
+            <p>Period ends: ${new Date(s.current_period_end).toLocaleDateString()}</p>
+            <button id="cancel-btn" class="btn btn-danger">Cancel Subscription</button>
+          </div>`;
+
+        document.getElementById('cancel-btn').addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to cancel?')) return;
+          const res = await apiFetch('/api/subscriptions/cancel', { method: 'POST' });
+          if (res && res.ok) window.location.reload();
+        });
+      } else {
+        currentSubEl.innerHTML = '<p>No active subscription. Choose a plan below:</p>';
+      }
+
+      // Load tiers
+      const tiersRes = await apiFetch('/api/subscriptions/tiers?service=' + user.service_type);
+      const tiers = tiersRes ? await tiersRes.json() : [];
+      const tiersEl = document.getElementById('tiers');
+
+      tiersEl.innerHTML = tiers.map(t => `
+        <div class="card tier-card">
+          <h3>${esc(t.name)}</h3>
+          <p class="tier-price">${esc(t.displayPrice)}</p>
+          <p>${t.letters ? parseInt(t.letters) + ' letters/month' : 'Pay per letter'}</p>
+          ${t.price ? `<button class="btn btn-full subscribe-btn" data-tier="${esc(t.id)}">Subscribe</button>` : '<p class="text-muted">No subscription needed</p>'}
+        </div>`).join('');
+
+      document.querySelectorAll('.subscribe-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const tierId = btn.dataset.tier;
+          btn.disabled = true;
+          btn.textContent = 'Processing...';
+
+          const res = await apiFetch('/api/subscriptions/subscribe', {
+            method: 'POST',
+            body: { tierId },
+          });
+
+          if (res && res.ok) {
+            const subResult = await res.json();
+            if (subResult.clientSecret) {
+              // Redirect to checkout for payment confirmation
+              window.location.href = '/checkout.html?tier=' + encodeURIComponent(tierId) +
+                '&client_secret=' + encodeURIComponent(subResult.clientSecret);
+              return;
+            }
+            window.location.reload();
+          } else {
+            const data = res ? await res.json() : {};
+            alert(data.error || 'Subscription failed');
+            btn.disabled = false;
+            btn.textContent = 'Subscribe';
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

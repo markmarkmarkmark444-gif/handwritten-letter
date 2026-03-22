@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compose - LetterBridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { font-family: 'Lato', sans-serif; background: #fdfaf6; }
+    h1, h3 { font-family: 'Playfair Display', Georgia, serif; color: #264653; }
+    .btn { background: #2a9d8f; }
+    .btn:hover { background: #21867a; }
+    .btn-secondary { background: #e8f6f3; color: #2a9d8f; }
+    .btn-secondary:hover { background: #d1ede8; }
+
+    /* Card type selector */
+    .item-type-selector { display: flex; gap: 12px; margin-bottom: 16px; }
+    .item-type-btn {
+      flex: 1; padding: 14px; text-align: center; border: 2px solid #d5e0dd;
+      border-radius: 8px; cursor: pointer; background: #fff; transition: all 0.2s;
+      font-weight: 700; font-size: 0.95rem; color: #264653;
+    }
+    .item-type-btn:hover { border-color: #2a9d8f; }
+    .item-type-btn.active { border-color: #2a9d8f; background: #e8f6f3; }
+
+    /* Card occasion grid */
+    .card-occasions { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .card-occasion {
+      padding: 10px 8px; text-align: center; border: 2px solid #d5e0dd;
+      border-radius: 8px; cursor: pointer; background: #fff; transition: all 0.2s;
+      font-size: 0.85rem; color: #264653;
+    }
+    .card-occasion:hover { border-color: #2a9d8f; }
+    .card-occasion.active { border-color: #2a9d8f; background: #e8f6f3; }
+    .card-occasion .icon { font-size: 1.4rem; display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Send a Letter or Card</h1>
+    <div id="error" class="alert alert-error hidden"></div>
+    <div id="success" class="alert alert-success hidden"></div>
+
+    <div class="compose-layout">
+      <div class="compose-form">
+        <form id="compose-form">
+          <!-- Item type selector -->
+          <label style="font-weight:700;margin-bottom:8px;display:block;">What would you like to send?</label>
+          <div class="item-type-selector">
+            <div class="item-type-btn active" data-type="letter" onclick="selectType('letter')">&#9993; Letter</div>
+            <div class="item-type-btn" data-type="card" onclick="selectType('card')">&#127874; Greeting Card</div>
+          </div>
+
+          <!-- Card occasion (shown when card is selected) -->
+          <div id="card-options" class="hidden">
+            <label style="font-weight:700;margin-bottom:8px;display:block;">Choose Occasion</label>
+            <div class="card-occasions">
+              <div class="card-occasion active" data-occasion="birthday" onclick="selectOccasion(this, 'birthday')"><span class="icon">&#127874;</span>Birthday</div>
+              <div class="card-occasion" data-occasion="christmas" onclick="selectOccasion(this, 'christmas')"><span class="icon">&#127876;</span>Christmas</div>
+              <div class="card-occasion" data-occasion="mothers_day" onclick="selectOccasion(this, 'mothers_day')"><span class="icon">&#127801;</span>Mother's Day</div>
+              <div class="card-occasion" data-occasion="fathers_day" onclick="selectOccasion(this, 'fathers_day')"><span class="icon">&#128170;</span>Father's Day</div>
+              <div class="card-occasion" data-occasion="easter" onclick="selectOccasion(this, 'easter')"><span class="icon">&#127873;</span>Easter</div>
+              <div class="card-occasion" data-occasion="thanksgiving" onclick="selectOccasion(this, 'thanksgiving')"><span class="icon">&#127807;</span>Thanksgiving</div>
+              <div class="card-occasion" data-occasion="thinking_of_you" onclick="selectOccasion(this, 'thinking_of_you')"><span class="icon">&#128156;</span>Thinking of You</div>
+              <div class="card-occasion" data-occasion="general" onclick="selectOccasion(this, 'general')"><span class="icon">&#128075;</span>General</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="recipientName">Recipient Name</label>
+            <input type="text" id="recipientName" required placeholder="Who is this for?">
+          </div>
+          <div class="form-group">
+            <label for="recipientAddress">Facility / Mailing Address</label>
+            <textarea id="recipientAddress" rows="3" placeholder="Full mailing address including facility name, inmate number, city, state, ZIP"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="style">Handwriting Style</label>
+            <select id="style">
+              <option value="casual">Casual</option>
+              <option value="formal">Formal</option>
+              <option value="playful">Playful</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="text" id="text-label">Your Message</label>
+            <textarea id="text" rows="10" required placeholder="Write your message here..."></textarea>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="preview-btn" class="btn btn-secondary">Preview</button>
+            <button type="submit" class="btn">Send Order</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="compose-preview">
+        <h3>Preview</h3>
+        <canvas id="letter-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    let selectedType = 'letter';
+    let selectedOccasion = 'birthday';
+
+    const canvas = document.getElementById('letter-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function selectType(type) {
+      selectedType = type;
+      document.querySelectorAll('.item-type-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector(`[data-type="${type}"]`).classList.add('active');
+      document.getElementById('card-options').classList.toggle('hidden', type !== 'card');
+      document.getElementById('text-label').textContent = type === 'card' ? 'Card Message' : 'Your Message';
+      document.getElementById('text').placeholder = type === 'card'
+        ? 'Write your card message here (5x7 card format)...'
+        : 'Write your message here...';
+    }
+
+    function selectOccasion(el, occasion) {
+      selectedOccasion = occasion;
+      document.querySelectorAll('.card-occasion').forEach(o => o.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // Preview
+    document.getElementById('preview-btn').addEventListener('click', async () => {
+      const res = await apiFetch('/api/letters/generate', {
+        method: 'POST',
+        body: {
+          text: document.getElementById('text').value,
+          style: document.getElementById('style').value,
+          recipientName: document.getElementById('recipientName').value,
+          senderName: '',
+        },
+      });
+      if (!res) return;
+      const data = await res.json();
+      renderLetter(data);
+    });
+
+    function renderLetter(data) {
+      canvas.width = data.width;
+      canvas.height = data.height;
+      ctx.fillStyle = data.backgroundColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const lineSpacing = data.style.lineHeight;
+      ctx.strokeStyle = '#d1ede8';
+      ctx.lineWidth = 0.5;
+      for (let y = 60; y < data.height; y += lineSpacing) {
+        ctx.beginPath();
+        ctx.moveTo(30, y);
+        ctx.lineTo(data.width - 30, y);
+        ctx.stroke();
+      }
+
+      for (const ch of data.characters) {
+        ctx.save();
+        ctx.translate(ch.x, ch.y);
+        ctx.rotate(ch.rotation);
+        ctx.font = ch.fontSize + 'px cursive';
+        ctx.fillStyle = ch.color;
+        ctx.fillText(ch.char, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    // Submit order
+    document.getElementById('compose-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('error');
+      const successEl = document.getElementById('success');
+      errEl.classList.add('hidden');
+      successEl.classList.add('hidden');
+
+      const body = {
+        recipientName: document.getElementById('recipientName').value,
+        recipientAddress: document.getElementById('recipientAddress').value,
+        letterText: document.getElementById('text').value,
+        letterStyle: document.getElementById('style').value,
+        itemType: selectedType,
+      };
+      if (selectedType === 'card') {
+        body.cardOccasion = selectedOccasion;
+      }
+
+      const res = await apiFetch('/api/orders', {
+        method: 'POST',
+        body,
+      });
+
+      if (!res) return;
+      const data = await res.json();
+
+      if (!res.ok) {
+        errEl.textContent = data.error;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const typeLabel = selectedType === 'card' ? 'Card' : 'Letter';
+      successEl.textContent = `Order #${data.id} created! Your ${typeLabel.toLowerCase()} is being processed.`;
+      successEl.classList.remove('hidden');
+      document.getElementById('compose-form').reset();
+      selectType('letter');
+    });
+  </script>
+</body>
+</html>

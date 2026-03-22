@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Letters For Heroes — Send Handwritten Letters to Soldiers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    :root {
+      --lfh-navy: #1b2a4a;
+      --lfh-navy-light: #2d4373;
+      --lfh-gold: #c5a44e;
+      --lfh-gold-light: #f5ecd3;
+      --lfh-red: #b33a3a;
+      --lfh-cream: #faf8f4;
+      --lfh-text: #1b2a4a;
+      --lfh-muted: #5a6577;
+    }
+
+    .lfh { font-family: 'Lato', sans-serif; padding: 0; background: var(--lfh-cream); }
+    .lfh h1, .lfh h2, .lfh h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--lfh-text); }
+
+    .lfh-header {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 1100px; margin: 0 auto; padding: 20px 24px;
+    }
+    .lfh-logo { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--lfh-navy); text-decoration: none; font-weight: 700; }
+    .lfh-logo span { color: var(--lfh-gold); }
+    .lfh-nav { display: flex; gap: 16px; align-items: center; }
+    .lfh-nav a { color: var(--lfh-text); text-decoration: none; font-size: 0.95rem; font-weight: 700; }
+    .lfh-nav a:hover { color: var(--lfh-gold); }
+
+    .lfh-hero {
+      text-align: center; padding: 60px 24px 48px;
+      background: linear-gradient(180deg, var(--lfh-navy) 0%, var(--lfh-navy-light) 100%);
+    }
+    .lfh-hero h1 { font-size: 2.8rem; color: #fff; margin-bottom: 16px; line-height: 1.2; }
+    .lfh-hero p { font-size: 1.15rem; color: var(--lfh-gold-light); max-width: 620px; margin: 0 auto 32px; line-height: 1.6; }
+
+    .btn-gold { background: var(--lfh-gold); color: var(--lfh-navy); border: none; font-weight: 700; }
+    .btn-gold:hover { background: #d4b45e; color: var(--lfh-navy); }
+    .btn-navy { background: var(--lfh-navy); color: #fff; border: none; }
+    .btn-navy:hover { background: var(--lfh-navy-light); color: #fff; }
+    .btn-navy-outline { background: #fff; color: var(--lfh-navy); border: 2px solid var(--lfh-navy); }
+    .btn-navy-outline:hover { background: var(--lfh-navy); color: #fff; }
+
+    .lfh-section { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+    .lfh-section-header { text-align: center; margin-bottom: 48px; }
+    .lfh-section-header h2 { font-size: 2rem; margin-bottom: 12px; }
+    .lfh-section-header p { font-size: 1.05rem; color: var(--lfh-muted); max-width: 580px; margin: 0 auto; }
+
+    .lfh-divider {
+      border: 0; height: 2px; max-width: 200px; margin: 0 auto;
+      background: linear-gradient(90deg, var(--lfh-red), var(--lfh-gold), var(--lfh-navy));
+    }
+
+    .lfh-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-bottom: 48px; }
+    .lfh-benefit { text-align: center; }
+    .lfh-benefit-icon { font-size: 2.4rem; margin-bottom: 12px; }
+    .lfh-benefit h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .lfh-benefit p { font-size: 0.95rem; color: var(--lfh-muted); line-height: 1.5; }
+
+    .lfh-tier-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; max-width: 560px; margin: 0 auto 36px; }
+    .lfh-tier-card {
+      background: #fff; border-radius: 12px; padding: 32px 24px;
+      text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s;
+    }
+    .lfh-tier-card:hover { border-color: var(--lfh-gold); transform: translateY(-2px); }
+    .lfh-tier-card.featured { border-color: var(--lfh-gold); }
+    .lfh-tier-card h3 { font-size: 1.2rem; margin-bottom: 4px; }
+    .lfh-tier-card .price { font-size: 2rem; font-weight: 700; color: var(--lfh-text); margin: 12px 0 4px; }
+    .lfh-tier-card .price span { font-size: 0.9rem; font-weight: 400; color: var(--lfh-muted); }
+    .lfh-tier-card .letters { font-size: 0.95rem; color: var(--lfh-muted); margin-bottom: 20px; }
+    .lfh-tier-card .btn-tier {
+      display: inline-block; padding: 10px 28px; border-radius: 6px; text-decoration: none;
+      font-weight: 700; font-size: 0.95rem; transition: background 0.2s;
+    }
+
+    .lfh-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; max-width: 700px; margin: 0 auto 36px; }
+    .lfh-card-type {
+      background: #fff; border-radius: 10px; padding: 24px 16px;
+      text-align: center; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      border: 2px solid transparent; transition: border-color 0.2s;
+    }
+    .lfh-card-type:hover { border-color: var(--lfh-gold); }
+    .lfh-card-type .icon { font-size: 2rem; margin-bottom: 8px; }
+    .lfh-card-type .name { font-weight: 700; font-size: 0.9rem; color: var(--lfh-text); }
+
+    .lfh-mission {
+      background: var(--lfh-gold-light); padding: 48px 24px; text-align: center;
+    }
+    .lfh-mission blockquote {
+      font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--lfh-navy);
+      max-width: 600px; margin: 0 auto; line-height: 1.6; font-style: italic;
+    }
+
+    .lfh-cta {
+      text-align: center; padding: 56px 24px;
+      background: var(--lfh-navy); color: var(--lfh-cream);
+    }
+    .lfh-cta h2 { font-size: 1.8rem; color: var(--lfh-cream); margin-bottom: 12px; }
+    .lfh-cta p { color: var(--lfh-gold); margin-bottom: 28px; font-size: 1.05rem; }
+
+    .lfh-footer {
+      text-align: center; padding: 32px 24px;
+      color: var(--lfh-muted); font-size: 0.85rem; border-top: 1px solid #d5d0c5;
+    }
+
+    @media (max-width: 768px) {
+      .lfh-hero h1 { font-size: 2rem; }
+      .lfh-benefits { grid-template-columns: 1fr; gap: 24px; }
+      .lfh-tier-cards { grid-template-columns: 1fr; }
+      .lfh-cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body class="lfh">
+
+  <header>
+    <div class="lfh-header">
+      <a href="/lettersforheroes" class="lfh-logo">Letters<span>ForHeroes</span></a>
+      <nav class="lfh-nav" id="nav">
+        <a href="/lettersforheroes/login">Login</a>
+        <a href="/lettersforheroes/signup" class="btn btn-gold" style="padding:8px 20px;border-radius:6px;">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="lfh-hero">
+    <h1>Send a Handwritten Letter<br>to a Soldier Who Serves</h1>
+    <p>Real handwritten letters printed and mailed to active duty service members, veterans, and military families. Starting at just $2.50 per letter.</p>
+    <a href="/lettersforheroes/signup" class="btn btn-gold" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Start Sending Letters</a>
+  </section>
+
+  <hr class="lfh-divider" style="margin-top:0;">
+
+  <section class="lfh-section">
+    <div class="lfh-section-header">
+      <h2>How It Works</h2>
+      <p>Three simple steps to brighten a service member's day with a heartfelt, handwritten letter.</p>
+    </div>
+
+    <div class="lfh-benefits">
+      <div class="lfh-benefit">
+        <div class="lfh-benefit-icon">&#9997;</div>
+        <h3>Write Your Message</h3>
+        <p>Type your letter or pick a greeting card. We convert your words into beautiful, realistic handwriting on real paper.</p>
+      </div>
+      <div class="lfh-benefit">
+        <div class="lfh-benefit-icon">&#127891;</div>
+        <h3>We Print &amp; Mail It</h3>
+        <p>Your letter is printed on quality paper and mailed via USPS to any military address, including APO/FPO/DPO.</p>
+      </div>
+      <div class="lfh-benefit">
+        <div class="lfh-benefit-icon">&#127466;&#127480;</div>
+        <h3>A Soldier Smiles</h3>
+        <p>Nothing beats a real letter from home. Your handwritten note arrives looking like it was written with care, because it was.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lfh-mission">
+    <blockquote>"A letter from home is worth more than anything in a care package. It means someone took the time to think of you."</blockquote>
+  </section>
+
+  <hr class="lfh-divider">
+
+  <section class="lfh-section">
+    <div class="lfh-section-header">
+      <h2>Greeting Cards for Every Occasion</h2>
+      <p>Send a card for holidays, milestones, or just to say thank you for their service.</p>
+    </div>
+
+    <div class="lfh-cards-grid">
+      <div class="lfh-card-type"><div class="icon">&#127874;</div><div class="name">Birthday</div></div>
+      <div class="lfh-card-type"><div class="icon">&#127876;</div><div class="name">Christmas</div></div>
+      <div class="lfh-card-type"><div class="icon">&#127386;</div><div class="name">Veterans Day</div></div>
+      <div class="lfh-card-type"><div class="icon">&#127466;&#127480;</div><div class="name">4th of July</div></div>
+      <div class="lfh-card-type"><div class="icon">&#128588;</div><div class="name">Thank You</div></div>
+      <div class="lfh-card-type"><div class="icon">&#128156;</div><div class="name">Thinking of You</div></div>
+      <div class="lfh-card-type"><div class="icon">&#127968;</div><div class="name">Welcome Home</div></div>
+      <div class="lfh-card-type"><div class="icon">&#128075;</div><div class="name">General</div></div>
+    </div>
+  </section>
+
+  <hr class="lfh-divider">
+
+  <section class="lfh-section">
+    <div class="lfh-section-header">
+      <h2>The Cheapest Way to Send Real Letters</h2>
+      <p>We keep prices as low as possible so every soldier can hear from home.</p>
+    </div>
+
+    <div class="lfh-tier-cards">
+      <div class="lfh-tier-card">
+        <h3>Care Package</h3>
+        <div class="price">$9.99<span>/mo</span></div>
+        <div class="letters">5 letters or cards included</div>
+        <a href="/lettersforheroes/signup" class="btn-tier btn-navy-outline">Choose Plan</a>
+      </div>
+      <div class="lfh-tier-card featured">
+        <h3>Platoon</h3>
+        <div class="price">$19.99<span>/mo</span></div>
+        <div class="letters">15 letters or cards included</div>
+        <a href="/lettersforheroes/signup" class="btn-tier btn-gold">Choose Plan</a>
+      </div>
+    </div>
+    <p class="text-center" style="color:var(--lfh-muted);font-size:0.9rem;">No subscription? Send individual letters for just $2.50 each.</p>
+    <p class="text-center" style="color:var(--lfh-muted);font-size:0.8rem;margin-top:8px;max-width:560px;margin-left:auto;margin-right:auto;">
+      We deliver to all US military addresses including APO, FPO, and DPO. Domestic and overseas.
+    </p>
+  </section>
+
+  <section class="lfh-cta">
+    <h2>Every Letter Means the World</h2>
+    <p>Sign up in 60 seconds. Show a soldier they're not forgotten.</p>
+    <a href="/lettersforheroes/signup" class="btn-tier btn-gold" style="padding:14px 36px;border-radius:6px;font-size:1.05rem;">Create Your Account</a>
+  </section>
+
+  <footer class="lfh-footer">
+    <p>&copy; 2026 LettersForHeroes. Supporting those who serve.</p>
+  </footer>
+
+  <script src="/js/auth.js"></script>
+  <script src="/js/analytics.js"></script>
+  <script>
+    if (isLoggedIn()) {
+      const nav = document.getElementById('nav');
+      nav.innerHTML = `
+        <a href="/dashboard">Dashboard</a>
+        <a href="/lettersforheroes/compose">Compose</a>
+        <a href="/orders">Orders</a>
+        <a href="#" onclick="logout()">Logout</a>`;
+    }
+  </script>
+</body>
+</html>

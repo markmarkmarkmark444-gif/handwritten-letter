@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greeting Cards - InkSent</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav id="nav" class="nav-bar"></nav>
+  <div class="container">
+    <h1>Greeting Cards</h1>
+    <p class="text-muted mb-24">Choose an occasion and pick a template, or write your own. We'll turn it into a beautiful handwritten card.</p>
+    <div id="error" class="alert alert-error hidden"></div>
+
+    <!-- Occasions Grid -->
+    <div id="occasions-grid" class="service-cards"></div>
+
+    <!-- Templates for selected occasion -->
+    <div id="templates-section" class="hidden mt-24">
+      <h2 id="templates-title">Templates</h2>
+      <div id="templates-grid" class="service-cards"></div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    renderNav();
+    if (!requireAuth()) throw new Error('auth');
+
+    async function loadOccasions() {
+      const res = await apiFetch('/api/cards/occasions');
+      if (!res) return;
+      const occasions = await res.json();
+      document.getElementById('occasions-grid').innerHTML = occasions.map(o => `
+        <div class="card" style="cursor:pointer;text-align:center;" onclick="showTemplates('${o.id}', '${esc(o.name)}')">
+          <h3>${esc(o.name)}</h3>
+          <p class="text-muted">${o.templates} template${o.templates > 1 ? 's' : ''}</p>
+        </div>
+      `).join('');
+    }
+
+    async function showTemplates(occasion, name) {
+      const res = await apiFetch('/api/cards/templates?occasion=' + occasion);
+      if (!res) return;
+      const templates = await res.json();
+      document.getElementById('templates-title').textContent = name + ' Templates';
+      document.getElementById('templates-section').classList.remove('hidden');
+      document.getElementById('templates-grid').innerHTML = templates.map(t => `
+        <div class="card">
+          <h3>${esc(t.name)}</h3>
+          <p style="font-family:Georgia,serif;font-style:italic;color:#555;margin:12px 0;">"${esc(t.defaultText.slice(0, 150))}${t.defaultText.length > 150 ? '...' : ''}"</p>
+          <p class="text-muted mb-8">Style: ${esc(t.style)}</p>
+          <button class="btn btn-full" onclick="useTemplate('${occasion}', '${esc(t.name)}', \`${t.defaultText.replace(/`/g, "'")}\`, '${t.style}')">Use This Template</button>
+        </div>
+      `).join('') + `
+        <div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+          <h3>Write Your Own</h3>
+          <p class="text-muted mb-8">Start with a blank card for this occasion.</p>
+          <button class="btn btn-secondary btn-full" onclick="useTemplate('${occasion}', 'Custom', '', 'casual')">Blank Card</button>
+        </div>
+      `;
+      document.getElementById('templates-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function useTemplate(occasion, name, text, style) {
+      const params = new URLSearchParams({
+        itemType: 'card',
+        cardOccasion: occasion,
+        letterStyle: style,
+      });
+      if (text) params.set('templateText', text);
+      window.location.href = '/compose?' + params.toString();
+    }
+
+    loadOccasions();
+  </script>
+</body>
+</html>
